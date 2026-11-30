@@ -637,6 +637,7 @@ img{user-select:none;-webkit-user-drag:none}
                 <option value="T-pop">T-pop</option>
                 <option value="C-drama">C-dramas</option>
                 <option value="T-drama">T-dramas</option>
+                <option value="J-pop">J-pop</option>
                 <option value="Anime">Anime</option>
                 <option value="comics">comics</option>
                 <option value="Game">Game Characters</option>
@@ -697,6 +698,7 @@ img{user-select:none;-webkit-user-drag:none}
                  <option value="T-pop">T-pop</option>
                  <option value="C-drama">C-dramas</option>
                  <option value="T-drama">T-dramas</option>
+                 <option value="J-pop">J-pop</option>                
                  <option value="Anime">Anime</option>
                  <option value="comics">comics</option>
                  <option value="Game">Game Characters</option>
@@ -760,6 +762,7 @@ img{user-select:none;-webkit-user-drag:none}
         <button class="genre-btn" data-genre="Anime">Anime</button>
         <button class="genre-btn" data-genre="K-pop">K-pop</button>
         <button class="genre-btn" data-genre="T-pop">T-pop</button>
+        <button class="genre-btn" data-genre="J-pop">J-pop</button>
         <button class="genre-btn" data-genre="k-drama">k-drama</button>
         <button class="genre-btn" data-genre="c-drama">c-drama</button>
         <button class="genre-btn" data-genre="T-drama">T-drama</button>
@@ -1592,7 +1595,7 @@ function editSingleCardDetails(cardId) {
   if (!overlay || !modal) return;
   overlay.className = 'overlay open';
 
-  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','Anime','comics','Game','Vtubers','Other'];
+  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','J-pop','Anime','comics','Game','Vtubers','Other'];
   modal.innerHTML = `
     <div style="text-align:left;">
       <h3 style="margin:0 0 12px 0; font-family:Fraunces; color:var(--matcha-dark);">✎ Edit Photocard & Section</h3>
