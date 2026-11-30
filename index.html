@@ -224,6 +224,7 @@ img{user-select:none;-webkit-user-drag:none}
 .idea-details {color: var(--muted); font-size: 13px; margin-bottom: 8px;}
 .status-tag {display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase;}
 .status-review { background: #fee2e2; color: #ef4444; }
+.status-accepted { background: #dcfce7; color: #15803d; }
 .status-planned { background: #fef3c7; color: #d97706; }
 .status-progress { background: #e0f2fe; color: #0284c7; }
 
@@ -1885,6 +1886,7 @@ async function fetchCloudData() {
   renderAll();
 }
 
+let isOwner = false;
 let logoClicks = 0;
 if(document.getElementById('hiddenAdminTrigger')) {
   document.getElementById('hiddenAdminTrigger').addEventListener('click', () => {
@@ -1892,7 +1894,9 @@ if(document.getElementById('hiddenAdminTrigger')) {
     if(logoClicks >= 7) {
       const accessCode = prompt("Enter secret Owner Desk verification password:");
       if(accessCode === ADMIN_PASSWORD) {
+        isOwner = true;
         document.getElementById('adminControlBox').style.display = 'block';
+        renderRequestsFeed();
         toast("🔑 Owner Desk Access Unlocked!");
       } else {
         toast("❌ Wrong validation pass.");
@@ -1901,7 +1905,6 @@ if(document.getElementById('hiddenAdminTrigger')) {
     }
   });
 }
-
 if(document.getElementById('adm-save-btn')) {
   document.getElementById('adm-save-btn').onclick = async () => {
     const nameInput = document.getElementById('adm-name');
@@ -1998,6 +2001,29 @@ async function handleVote(id) {
   }
 }
 
+async function handleStatusChange(id, nextStatus) {
+  const targetRow = cloudRequestsCache.find(r => String(r.id) === String(id));
+  if (!targetRow) return;
+
+  if (supabaseClient) {
+    const { error } = await supabaseClient
+      .from('community_requests')
+      .update({ status: nextStatus })
+      .eq('id', id);
+
+    if (error) {
+      alert("Status update error: " + error.message);
+      return;
+    }
+    await fetchCloudData();
+    toast("✦ Request status updated!");
+  } else {
+    targetRow.status = nextStatus;
+    renderRequestsFeed();
+    toast("✦ Request status updated!");
+  }
+}
+
 function renderRequestsFeed() {
   const container = document.getElementById('ideasContainer');
   if(!container) return;
@@ -2008,12 +2034,27 @@ function renderRequestsFeed() {
   }
   container.innerHTML = sortedRequests.map(r => {
     const hasUserVoted = S.localVotedList.includes(r.id);
+    const currentStatus = r.status || 'review';
     let statusClass = 'status-review'; let statusTxt = 'Under Review';
-    if(r.status === 'planned') { statusClass = 'status-planned'; statusTxt = 'Planned'; }
-    if(r.status === 'progress') { statusClass = 'status-progress'; statusTxt = 'In Progress'; }
+    if(currentStatus === 'accepted') { statusClass = 'status-accepted'; statusTxt = 'Accepted'; }
+    if(currentStatus === 'planned') { statusClass = 'status-planned'; statusTxt = 'Planned'; }
+    if(currentStatus === 'progress') { statusClass = 'status-progress'; statusTxt = 'In Progress'; }
+    const safeId = escapeHtml(String(r.id));
+    const ownerControls = isOwner ? `
+      <select
+        aria-label="Change request status"
+        onchange="handleStatusChange('${safeId}', this.value)"
+        style="margin-left:8px; padding:3px 8px; border-radius:8px; border:1px solid var(--border); font-size:11px; font-weight:600; background:#fff;"
+      >
+        <option value="review" ${currentStatus === 'review' ? 'selected' : ''}>Under Review</option>
+        <option value="accepted" ${currentStatus === 'accepted' ? 'selected' : ''}>Accepted</option>
+        <option value="planned" ${currentStatus === 'planned' ? 'selected' : ''}>Planned</option>
+        <option value="progress" ${currentStatus === 'progress' ? 'selected' : ''}>In Progress</option>
+      </select>
+    ` : '';
     return `
       <div class="idea-card">
-        <div class="vote-box" onclick="handleVote('${r.id}')" style="${hasUserVoted ? 'border-color:var(--primary); background:var(--sakura-light);' : ''}">
+        <div class="vote-box" onclick="handleVote('${safeId}')" style="${hasUserVoted ? 'border-color:var(--primary); background:var(--sakura-light);' : ''}">
           <span class="vote-arrow" style="${hasUserVoted ? 'color:var(--primary);' : ''}">▲</span>
           <span class="vote-count">${r.votes || 0}</span>
         </div>
@@ -2021,6 +2062,7 @@ function renderRequestsFeed() {
           <div class="idea-title">${escapeHtml(r.title)}</div>
           <div class="idea-details">${escapeHtml(r.details)}</div>
           <span class="status-tag ${statusClass}">${statusTxt}</span>
+          ${ownerControls}
         </div>
       </div>
     `;
