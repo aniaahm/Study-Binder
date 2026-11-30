@@ -197,10 +197,14 @@ img{user-select:none;-webkit-user-drag:none}
   font-weight: 700;
 }
 
-/* ============ GENRE FILTER BAR ============ */
-.genre-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;justify-content:center}
-.genre-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer}
+/* ============ GENRE & SECTION FILTER BARS ============ */
+.genre-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;justify-content:center}
+.genre-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s}
 .genre-btn.active{background:var(--matcha-dark);color:#fff;border-color:var(--matcha-dark)}
+.sub-filter-panel{display:none;flex-direction:column;gap:8px;margin-bottom:20px;padding:12px 14px;background:rgba(255,183,213,0.14);border-radius:14px;border:1px dashed var(--sakura-pink)}
+.sub-filter-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center}
+.rename-chip-btn{padding:4px 10px;border-radius:999px;border:1px dashed var(--gold-trim);background:#fffdf8;color:#7a6228;font-size:11px;font-weight:700}
+.rename-chip-btn:hover{background:#fff5dc}
 
 /* ============ Q/A IDEA HUB STYLES ============ */
 .idea-form-card {background: var(--paper); border: 2px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 24px;}
@@ -236,8 +240,7 @@ img{user-select:none;-webkit-user-drag:none}
   border: 2px solid var(--border);
   box-shadow: var(--shadow);
   overflow: hidden;
-  width: 100%;
-  min-height: 380px; /* Increase or decrease this (e.g., 420px or 340px) to change frame height */
+  min-height: 380px;
   background-color: var(--paper);
   background-size: cover;
   background-position: center center;
@@ -276,10 +279,11 @@ img{user-select:none;-webkit-user-drag:none}
 .card .face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;border:4px solid var(--common);box-shadow:0 8px 20px rgba(58,79,58,.12)}
 .card .face.back{transform:rotateY(180deg);background:var(--sakura-light);padding:12px;display:flex;flex-direction:column;justify-content:space-between;color:var(--matcha-dark);overflow:hidden}
 .card .face img{width:100%;height:100%;object-fit:cover;display:block}
-.card .genre-tag{position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;color:var(--matcha-dark);border:1px solid var(--border)}
+.card .genre-tag{position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.92);padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;color:var(--matcha-dark);border:1px solid var(--border);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .num{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);border-radius:6px;padding:2px 6px;font-size:10px;font-weight:800}
-.card .name{position:absolute;left:0;right:0;bottom:0;padding:10px;color:#fff;background:linear-gradient(transparent, rgba(0,0,0,.75));display:flex;flex-direction:column;gap:2px;align-items:start}
+.card .name{position:absolute;left:0;right:0;bottom:0;padding:10px;color:#fff;background:linear-gradient(transparent, rgba(0,0,0,.78));display:flex;flex-direction:column;gap:2px;align-items:start}
 .card .name b{font-family:'Fraunces',serif;font-size:13px;line-height:1.2}
+.card .sub-meta{font-size:10px;opacity:.92;line-height:1.25}
 .card.r-common .face{border-color:var(--common)}
 .card.r-rare .face{border-color:var(--rare)}
 .card.r-epic .face{border-color:var(--epic)}
@@ -600,7 +604,7 @@ img{user-select:none;-webkit-user-drag:none}
           <h3 style="margin:0">✦ Study Queue (<span id="queue-count">0</span>)</h3>
           <button class="btn ghost" id="clearQueueBtn" style="font-size:11px; padding:4px 8px; color:var(--muted); display:none;">Clear All</button>
         </div>
-        <p class="muted" style="font-size:11px; margin:4px 0 8px;">Load one or multiple photocards, tap any card below to customize its name & timer.</p>
+        <p class="muted" style="font-size:11px; margin:4px 0 8px;">Load one or multiple photocards, tap any card below to customize its section, era & timer.</p>
         
         <div class="pre-card-box" id="pre-dropzone">
           <div id="pre-empty-state" class="center muted" style="padding:10px">
@@ -618,13 +622,13 @@ img{user-select:none;-webkit-user-drag:none}
 
         <div class="center">
           <div class="form-group" style="margin-bottom:8px">
-            <label style="font-size:11px;text-align:center">Character / Set Name</label>
-            <input type="text" id="user-card-name" placeholder="e.g. My Favorite Bias" style="padding:6px;border:2px solid var(--border);border-radius:8px;width:100%;text-align:center">
+            <label style="font-size:11px;text-align:center">Photocard / Variant Name</label>
+            <input type="text" id="user-card-name" placeholder="e.g. Broadcast photocard" style="padding:6px;border:2px solid var(--border);border-radius:8px;width:100%;text-align:center">
           </div>
 
           <div style="display:flex; gap:8px; margin-bottom:8px;">
             <div class="form-group" style="flex:1; margin-bottom:0;">
-              <label style="font-size:11px;text-align:center">Genre</label>
+              <label style="font-size:11px;text-align:center">Category</label>
               <select id="user-card-genre" style="padding:6px;border:2px solid var(--border);border-radius:8px;width:100%;font-size:12px">
                 <option value="BL">BL / yaoi</option>
                 <option value="GL">GL / yuri</option>
@@ -646,16 +650,24 @@ img{user-select:none;-webkit-user-drag:none}
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:10px">
-            <label style="font-size:11px;text-align:center">Sub-Genre (e.g. Specific Show / Band Name)</label>
-            <input type="text" id="user-card-subgenre" placeholder="e.g. MDZS, SKZ, JJK, Love in the Air" style="padding:6px;border:2px solid var(--border);border-radius:8px;width:100%;text-align:center">
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <div class="form-group" style="flex:1; margin-bottom:0;">
+              <label style="font-size:11px;text-align:center">Section</label>
+              <input type="text" id="user-card-section" list="saved-sections-list" placeholder="e.g. LNGSHOT" style="padding:6px;border:2px solid var(--border);border-radius:8px;width:100%;text-align:center;font-size:12px">
+            </div>
+            <div class="form-group" style="flex:1; margin-bottom:0;">
+              <label style="font-size:11px;text-align:center">Sub-Section / Era</label>
+              <input type="text" id="user-card-subgenre" list="saved-subgenres-list" placeholder="e.g. SHOT CALLER" style="padding:6px;border:2px solid var(--border);border-radius:8px;width:100%;text-align:center;font-size:12px">
+            </div>
           </div>
+          <datalist id="saved-sections-list"></datalist>
+          <datalist id="saved-subgenres-list"></datalist>
 
           <input type="file" id="user-photo-file" accept="image/*" multiple style="display:none">
           <button class="btn" id="userBrowseBtn" style="font-size:13px;width:100%">📁 Add Photocard(s) to Queue</button>
           
           <p style="font-size: 11px; color: var(--matcha-dark); opacity: 0.85; margin-top: 8px; text-align: center; font-style: italic;">
-              💡 Load your day's batch at once! Upload your own cards.
+              💡 Load your day's batch at once! Organize by Section & Sub-Section (e.g., LNGSHOT -- SHOT CALLER -- Broadcast photocard).
           </p>
         </div>
       </div>
@@ -668,7 +680,7 @@ img{user-select:none;-webkit-user-drag:none}
       </div>
       
       <div id="adminContent" style="display:none;margin-top:15px;border-top:2px solid var(--border);padding-top:15px">
-        <p class="muted" style="margin-top:0">Upload shared global baseline templates into specific genre branches for users.</p>
+        <p class="muted" style="margin-top:0">Upload shared global baseline templates into specific category branches for users.</p>
         <div class="row">
           <div class="col">
             <div class="form-group">
@@ -676,7 +688,7 @@ img{user-select:none;-webkit-user-drag:none}
               <input type="text" id="adm-name" placeholder="e.g. Wei Wuxian / Lan Wangji">
             </div>
             <div class="form-group">
-              <label>Genre Branch Classification</label>
+              <label>Category Branch Classification</label>
               <select id="adm-genre">
                  <option value="BL">BL / yaoi </option>
                  <option value="GL">GL / yuri </option>
@@ -694,8 +706,8 @@ img{user-select:none;-webkit-user-drag:none}
             </div>
             
             <div class="form-group">
-              <label>Sub-Genre (e.g. Specific Show / Band)</label>
-              <input type="text" id="adm-subgenre" placeholder="e.g. SKZ, MDZS, JJK">
+              <label>Section & Sub-Section (e.g. LNGSHOT -- SHOT CALLER)</label>
+              <input type="text" id="adm-subgenre" placeholder="e.g. LNGSHOT -- SHOT CALLER">
             </div>
           </div>
           <div class="col">
@@ -727,7 +739,7 @@ img{user-select:none;-webkit-user-drag:none}
   <section class="page" id="page-collection">
     <header class="center" style="margin-bottom:20px">
       <h1 style="color:var(--matcha-dark)">Collected Fan Binder</h1>
-      <p class="muted">Flip completed memory card chips to read chronological progress history records.</p>
+      <p class="muted">Filter by Category, Section, and Sub-Section — and rename any section or card anytime.</p>
     </header>
 
     <div id="authContainer" style="max-width: 400px; margin: 0 auto 30px auto; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center;">
@@ -742,7 +754,7 @@ img{user-select:none;-webkit-user-drag:none}
     </div>
 
     <div class="genre-bar" id="album-filters">
-        <button class="genre-btn active" data-genre="all">Show All Branches</button>
+        <button class="genre-btn active" data-genre="all">Show All Categories</button>
         <button class="genre-btn" data-genre="BL">BL</button>
         <button class="genre-btn" data-genre="GL">GL</button>
         <button class="genre-btn" data-genre="Anime">Anime</button>
@@ -773,11 +785,11 @@ img{user-select:none;-webkit-user-drag:none}
           <form id="ideaForm">
             <div class="form-group-hub">
               <label for="ideaTitle">Your Request / Bias Title</label>
-              <input type="text" id="ideaTitle" placeholder="e.g., Lngshot OT4" required>
+              <input type="text" id="ideaTitle" placeholder="e.g., LNGSHOT -- SHOT CALLER -- Broadcast photocard" required>
             </div>
             <div class="form-group-hub">
               <label for="ideaDetails">Specific details or links?</label>
-              <textarea id="ideaDetails" rows="3" placeholder="e.g., SHOT CALLERS - Music Core Broadcast" required></textarea>
+              <textarea id="ideaDetails" rows="3" placeholder="Tell us which section, era, or specific art variants you want added..." required></textarea>
             </div>
             <button type="submit" class="btn primary" style="width:100%; border-radius:10px;">Submit PC Suggestion</button>
           </form>
@@ -901,15 +913,31 @@ const DEFAULT_STATE = {
   localVotedList: []
 }; 
 
+function normalizeCard(c) {
+  let sectionVal = (c && typeof c.section === 'string') ? c.section.trim() : '';
+  let subVal = (c && typeof c.sub_genre === 'string') ? c.sub_genre.trim() : '';
+  if (!sectionVal && subVal.includes(' -- ')) {
+    const parts = subVal.split(' -- ');
+    sectionVal = parts[0].trim();
+    subVal = parts.slice(1).join(' -- ').trim();
+  }
+  return {
+    ...c,
+    section: sectionVal,
+    sub_genre: subVal
+  };
+}
+
 function loadLocalState() {
   try {
     const raw = localStorage.getItem(LOCAL_STATE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
+    const cards = Array.isArray(parsed.userCards) ? parsed.userCards.map(normalizeCard) : [];
     return {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
-      userCards: Array.isArray(parsed.userCards) ? parsed.userCards : [],
+      userCards: cards,
       localVotedList: Array.isArray(parsed.localVotedList) ? parsed.localVotedList : []
     };
   } catch (e) {
@@ -931,7 +959,11 @@ function loadLocalQueue() {
     const raw = localStorage.getItem(LOCAL_QUEUE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map(item => ({
+      ...item,
+      section: typeof item.section === 'string' ? item.section : '',
+      sub_genre: typeof item.sub_genre === 'string' ? item.sub_genre : ''
+    })) : [];
   } catch (e) {
     return [];
   }
@@ -993,12 +1025,12 @@ async function loadUserData() {
 
       const mergedMap = new Map();
       (Array.isArray(localState.userCards) ? localState.userCards : []).forEach(c => {
-        if (c && c.id) mergedMap.set(String(c.id), c);
+        if (c && c.id) mergedMap.set(String(c.id), normalizeCard(c));
       });
       (Array.isArray(cloudState.userCards) ? cloudState.userCards : []).forEach(c => {
         if (c && c.id) {
           const existing = mergedMap.get(String(c.id));
-          mergedMap.set(String(c.id), existing ? { ...existing, ...c } : c);
+          mergedMap.set(String(c.id), normalizeCard(existing ? { ...existing, ...c } : c));
         }
       });
 
@@ -1070,7 +1102,7 @@ function rollRarity(){
 }
 
 /* ============================================================
-   GIFT VOUCHER MODAL GUIDE
+   GIFT VOUCHER MODAL GUIDE (UPDATED FOR SECTIONS & RENAMING)
 ============================================================ */
 if (document.getElementById('openVoucherModalBtn')) {
   document.getElementById('openVoucherModalBtn').onclick = () => {
@@ -1083,29 +1115,29 @@ if (document.getElementById('openVoucherModalBtn')) {
         <div class="gift-voucher-inner">
           <div class="voucher-header">
             <span class="voucher-ribbon">🎀 Collector's Study Pass</span>
-            <span class="voucher-serial">NO. 001 ✦ GUIDE VOUCHER</span>
+            <span class="voucher-serial">NO. 002 ✦ SECTIONS EDITION</span>
           </div>
           <h3 style="margin:0 0 12px 0; font-size:20px; color:var(--matcha-dark);">How to Use StudyBinder</h3>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="voucher-step">
               <h4><span class="voucher-step-num">1</span> Stage 1 or Multiple Photocards</h4>
-              <p>Click <b>Add Photocard(s) to Queue</b> to select one or several photos at once for your study session. All queued cards appear in the thumbnail strip underneath.</p>
+              <p>Click <b>Add Photocard(s) to Queue</b> to select one or several photos at once. All queued cards appear in the thumbnail strip underneath.</p>
             </div>
             <div class="voucher-step">
-              <h4><span class="voucher-step-num">2</span> Customize Names & Timers Individually</h4>
-              <p>Tap any thumbnail in the strip to edit that specific card's <b>Character Name</b>, <b>Genre</b>, <b>Sub-Genre</b>, and individual <b>Study Minutes</b>.</p>
+              <h4><span class="voucher-step-num">2</span> Build Category → Section → Sub-Section</h4>
+              <p>Tap any thumbnail to set its <b>Photocard / Variant Name</b> (e.g. <i>Broadcast photocard</i>), <b>Category</b>, <b>Section</b> (e.g. <i>LNGSHOT</i>), <b>Sub-Section / Era</b> (e.g. <i>SHOT CALLER</i>), and individual <b>Study Minutes</b>.</p>
             </div>
             <div class="voucher-step">
               <h4><span class="voucher-step-num">3</span> Complete & Auto-Advance</h4>
-              <p>Hit <b>Start Track</b>. When time finishes, your card unlocks with a rarity finish, records its unlock minutes on the back, and automatically starts the next card in your queue.</p>
+              <p>Hit <b>Start Track</b>. When time finishes, your card unlocks with its section hierarchy and rarity finish, then auto-starts the next queued card.</p>
             </div>
             <div class="voucher-step">
-              <h4><span class="voucher-step-num">4</span> Flip Cards in Your Binder</h4>
-              <p>Open <b>Collection Album</b> and tap any card to flip it over and check its unlock date, unlock time, or remove it.</p>
+              <h4><span class="voucher-step-num">4</span> Filter & Rename Sections Anytime</h4>
+              <p>Open <b>Collection Album</b> to drill down by Category, Section, and Sub-Section. Use <b>Rename Section</b> or <b>Rename Sub-Section</b> on the filter bar — or <b>Edit / Rename</b> on any card's back — to rename anything later.</p>
             </div>
           </div>
           <div class="voucher-footer">
-            <div>✦ <b>Auto-Save Active:</b> Previous XP, level, cards, unlock times & timer state stay saved.</div>
+            <div>✦ <b>Auto-Save Active:</b> XP, level, sections, cards, unlock times & timer state save automatically.</div>
             <div class="rarity-legend">
               <span><b>Tiers:</b></span>
               <span class="rarity-pill" style="background:var(--common)">Common 55%</span>
@@ -1184,7 +1216,7 @@ if (cardMinInput) {
   cardMinInput.addEventListener('change', () => syncMinutesInputs(cardMinInput.value, 'card'));
 }
 
-['user-card-name', 'user-card-genre', 'user-card-subgenre'].forEach(id => {
+['user-card-name', 'user-card-genre', 'user-card-section', 'user-card-subgenre'].forEach(id => {
   const el = document.getElementById(id);
   if (!el) return;
   const eventType = el.tagName === 'SELECT' ? 'change' : 'input';
@@ -1193,6 +1225,7 @@ if (cardMinInput) {
     if (!activeCard) return;
     if (id === 'user-card-name') activeCard.name = el.value;
     if (id === 'user-card-genre') activeCard.genre = el.value;
+    if (id === 'user-card-section') activeCard.section = el.value;
     if (id === 'user-card-subgenre') activeCard.sub_genre = el.value;
     saveLocalQueue();
     renderQueueUI();
@@ -1283,7 +1316,8 @@ function tDone(){
 
   const titleField = document.getElementById('user-card-name')?.value.trim() || '';
   const genreField = document.getElementById('user-card-genre')?.value || 'Other';
-  const subGenreField = document.getElementById('user-card-subgenre')?.value.trim() || 'all';
+  const sectionField = document.getElementById('user-card-section')?.value.trim() || '';
+  const subGenreField = document.getElementById('user-card-subgenre')?.value.trim() || '';
   const studiedMinutes = activeCard ? activeCard.minutes : timerMin;
 
   let finalCardData = {
@@ -1293,7 +1327,8 @@ function tDone(){
     rarity: rarity,
     name: (activeCard && activeCard.name.trim()) || titleField || 'Staged Workspace Drop',
     genre: activeCard ? activeCard.genre : genreField,
-    sub_genre: (activeCard && activeCard.sub_genre.trim()) || subGenreField || 'all'
+    section: (activeCard && (activeCard.section || '').trim()) || sectionField || '',
+    sub_genre: (activeCard && (activeCard.sub_genre || '').trim()) || subGenreField || ''
   };
 
   if (activeCard) {
@@ -1307,12 +1342,14 @@ function tDone(){
     finalCardData.image = randomTemplate.image;
     finalCardData.name = randomTemplate.name;
     finalCardData.genre = randomTemplate.genre || 'Other';
-    if(randomTemplate.sub_genre) finalCardData.sub_genre = randomTemplate.sub_genre;
+    const normTemplate = normalizeCard(randomTemplate);
+    if (normTemplate.section) finalCardData.section = normTemplate.section;
+    if (normTemplate.sub_genre) finalCardData.sub_genre = normTemplate.sub_genre;
   } else {
     finalCardData.image = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23fff0f5"/><text x="50" y="55" font-family="sans-serif" font-size="8" text-anchor="middle" fill="%233a4f3a">Standard Drop</text></svg>';
   }
 
-  S.userCards.push(finalCardData);
+  S.userCards.push(normalizeCard(finalCardData));
   addXp(RARITIES[rarity].xp);
 
   const today = new Date().toISOString().slice(0,10);
@@ -1349,6 +1386,8 @@ function selectQueueItem(idx, forceResetTimer = false) {
     if (timerCard) timerCard.style.backgroundImage = 'none';
     if (overlay) overlay.style.display = 'none';
     document.getElementById('user-card-name').value = '';
+    document.getElementById('user-card-section').value = '';
+    document.getElementById('user-card-subgenre').value = '';
     if (forceResetTimer && !timerInt) {
       updateTimerFromInput();
     }
@@ -1372,6 +1411,7 @@ function selectQueueItem(idx, forceResetTimer = false) {
 
   document.getElementById('user-card-name').value = item.name || '';
   document.getElementById('user-card-genre').value = item.genre || 'Other';
+  document.getElementById('user-card-section').value = item.section || '';
   document.getElementById('user-card-subgenre').value = item.sub_genre || '';
 
   if (!timerInt && (forceResetTimer || timerPausedRemaining === null)) {
@@ -1453,7 +1493,26 @@ function compressImageFile(file, maxWidth = 650, quality = 0.85) {
 let cloudDropsCache = [];
 let cloudRequestsCache = [];
 let selectedFilterGenre = 'all';
+let selectedFilterSection = 'all';
 let selectedFilterSubGenre = 'all';
+
+function refreshSectionSuggestions() {
+  const sections = new Set();
+  const subs = new Set();
+  S.userCards.forEach(c => {
+    const n = normalizeCard(c);
+    if (n.section) sections.add(n.section);
+    if (n.sub_genre && n.sub_genre.toLowerCase() !== 'all') subs.add(n.sub_genre);
+  });
+  photoQueue.forEach(q => {
+    if (q.section && q.section.trim()) sections.add(q.section.trim());
+    if (q.sub_genre && q.sub_genre.trim() && q.sub_genre.trim().toLowerCase() !== 'all') subs.add(q.sub_genre.trim());
+  });
+  const secList = document.getElementById('saved-sections-list');
+  const subList = document.getElementById('saved-subgenres-list');
+  if (secList) secList.innerHTML = Array.from(sections).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+  if (subList) subList.innerHTML = Array.from(subs).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+}
 
 function setupDynamicSubFilters() {
   const albumFilters = document.getElementById('album-filters');
@@ -1463,7 +1522,7 @@ function setupDynamicSubFilters() {
   if (!subContainer) {
     subContainer = document.createElement('div');
     subContainer.id = 'sub-genre-bar';
-    subContainer.style.cssText = "display:none; gap:6px; flex-wrap:wrap; margin-top:10px; margin-bottom:20px; justify-content:center; padding:8px; background:rgba(255,183,213,0.15); border-radius:12px; border:1px dashed var(--sakura-pink); animation:fadein 0.25s ease;";
+    subContainer.className = 'sub-filter-panel';
     albumFilters.parentNode.insertBefore(subContainer, albumFilters.nextSibling);
   }
 
@@ -1473,6 +1532,7 @@ function setupDynamicSubFilters() {
       btn.classList.add('active');
       
       selectedFilterGenre = btn.getAttribute('data-genre') || 'all';
+      selectedFilterSection = 'all';
       selectedFilterSubGenre = 'all'; 
 
       renderSubFilterRow(subContainer);
@@ -1481,42 +1541,191 @@ function setupDynamicSubFilters() {
   });
 }
 
-function renderSubFilterRow(container) {
-  if (selectedFilterGenre === 'all') {
-    container.style.display = 'none';
+function renameSectionOrSubGenre(mode, currentValue) {
+  const labelText = mode === 'section' ? 'Section' : 'Sub-Section';
+  const nextRaw = prompt(`Rename ${labelText} "${currentValue}" to:`, currentValue);
+  if (nextRaw === null) return;
+  const nextVal = nextRaw.trim();
+  if (!nextVal) {
+    toast(`${labelText} name cannot be empty.`);
     return;
   }
+  if (nextVal === currentValue) return;
+
+  let updatedCount = 0;
+  S.userCards = S.userCards.map(rawCard => {
+    const c = normalizeCard(rawCard);
+    const matchesGenre = selectedFilterGenre === 'all' || (c.genre && c.genre.toLowerCase() === selectedFilterGenre.toLowerCase());
+    if (!matchesGenre) return c;
+
+    if (mode === 'section' && c.section === currentValue) {
+      updatedCount++;
+      return { ...c, section: nextVal };
+    }
+    if (mode === 'sub_genre') {
+      const matchesSection = selectedFilterSection === 'all' || c.section === selectedFilterSection;
+      if (matchesSection && c.sub_genre === currentValue) {
+        updatedCount++;
+        return { ...c, sub_genre: nextVal };
+      }
+    }
+    return c;
+  });
+
+  if (mode === 'section' && selectedFilterSection === currentValue) selectedFilterSection = nextVal;
+  if (mode === 'sub_genre' && selectedFilterSubGenre === currentValue) selectedFilterSubGenre = nextVal;
+
+  save();
+  toast(`✦ Renamed ${labelText} to "${nextVal}" (${updatedCount} card${updatedCount === 1 ? '' : 's'} updated)`);
+  const subContainer = document.getElementById('sub-genre-bar');
+  if (subContainer) renderSubFilterRow(subContainer);
+  renderAll();
+}
+
+function editSingleCardDetails(cardId) {
+  const idx = S.userCards.findIndex(c => c && String(c.id) === String(cardId));
+  if (idx === -1) return;
+  const current = normalizeCard(S.userCards[idx]);
+
+  const overlay = document.getElementById('overlay');
+  const modal = document.getElementById('modal-body');
+  if (!overlay || !modal) return;
+  overlay.className = 'overlay open';
+
+  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','Anime','comics','Game','Vtubers','Other'];
+  modal.innerHTML = `
+    <div style="text-align:left;">
+      <h3 style="margin:0 0 12px 0; font-family:Fraunces; color:var(--matcha-dark);">✎ Edit Photocard & Section</h3>
+      <div class="form-group">
+        <label>Photocard / Variant Name</label>
+        <input type="text" id="edit-c-name" value="${escapeHtml(current.name || '')}">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="edit-c-genre">
+          ${genres.map(g => `<option value="${escapeHtml(g)}" ${(current.genre || '').toLowerCase() === g.toLowerCase() ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Section (e.g. LNGSHOT)</label>
+        <input type="text" id="edit-c-section" value="${escapeHtml(current.section || '')}" placeholder="e.g. LNGSHOT">
+      </div>
+      <div class="form-group">
+        <label>Sub-Section / Era (e.g. SHOT CALLER)</label>
+        <input type="text" id="edit-c-sub" value="${escapeHtml(current.sub_genre || '')}" placeholder="e.g. SHOT CALLER">
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn" id="cancel-edit-c" style="flex:1;">Cancel</button>
+        <button type="button" class="btn primary" id="save-edit-c" style="flex:1;">Save Changes</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('cancel-edit-c').onclick = () => { overlay.className = 'overlay'; };
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.className = 'overlay'; };
+  document.getElementById('save-edit-c').onclick = () => {
+    S.userCards[idx] = {
+      ...current,
+      name: document.getElementById('edit-c-name').value.trim() || current.name || 'Staged Workspace Drop',
+      genre: document.getElementById('edit-c-genre').value || current.genre || 'Other',
+      section: document.getElementById('edit-c-section').value.trim(),
+      sub_genre: document.getElementById('edit-c-sub').value.trim()
+    };
+    save();
+    overlay.className = 'overlay';
+    toast("✦ Card & section details updated!");
+    const subContainer = document.getElementById('sub-genre-bar');
+    if (subContainer) renderSubFilterRow(subContainer);
+    renderAll();
+  };
+}
+
+function renderSubFilterRow(container) {
+  const normalizedCards = S.userCards.map(normalizeCard);
+  const genreCards = selectedFilterGenre === 'all'
+    ? normalizedCards
+    : normalizedCards.filter(c => c.genre && c.genre.toLowerCase() === selectedFilterGenre.toLowerCase());
+
+  const uniqueSections = new Set();
+  genreCards.forEach(c => {
+    if (c.section) uniqueSections.add(c.section);
+  });
+
+  const sectionScopedCards = selectedFilterSection === 'all'
+    ? genreCards
+    : genreCards.filter(c => c.section === selectedFilterSection);
 
   const uniqueSubs = new Set();
-  S.userCards.forEach(c => {
-    if (c.genre && c.genre.toLowerCase() === selectedFilterGenre.toLowerCase() && c.sub_genre && c.sub_genre !== 'All' && c.sub_genre !== 'all') {
-      uniqueSubs.add(c.sub_genre);
-    }
+  sectionScopedCards.forEach(c => {
+    if (c.sub_genre && c.sub_genre.toLowerCase() !== 'all') uniqueSubs.add(c.sub_genre);
   });
 
-  if (uniqueSubs.size === 0) {
+  if (uniqueSections.size === 0 && uniqueSubs.size === 0 && selectedFilterGenre === 'all') {
     container.style.display = 'none';
     return;
   }
 
-  let html = `<span style="font-size:12px; font-weight:700; color:var(--matcha-dark); display:flex; align-items:center; margin-right:6px;">👉 Sub-sections:</span>`;
-  html += `<button class="genre-btn ${selectedFilterSubGenre === 'all' ? 'active' : ''}" data-sub="all" style="font-size:11px; padding:4px 10px;">Show All ${selectedFilterGenre}</button>`;
-  
-  uniqueSubs.forEach(subName => {
-    html += `<button class="genre-btn ${selectedFilterSubGenre === subName ? 'active' : ''}" data-sub="${escapeHtml(subName)}" style="font-size:11px; padding:4px 10px;">${escapeHtml(subName)}</button>`;
-  });
+  let html = '';
+
+  if (uniqueSections.size > 0) {
+    html += `<div class="sub-filter-row">`;
+    html += `<span style="font-size:12px; font-weight:700; color:var(--matcha-dark);">📂 Sections:</span>`;
+    html += `<button class="genre-btn ${selectedFilterSection === 'all' ? 'active' : ''}" data-sec="all" style="font-size:11px; padding:4px 10px;">All Sections</button>`;
+    uniqueSections.forEach(secName => {
+      html += `<button class="genre-btn ${selectedFilterSection === secName ? 'active' : ''}" data-sec="${escapeHtml(secName)}" style="font-size:11px; padding:4px 10px;">${escapeHtml(secName)}</button>`;
+    });
+    if (selectedFilterSection !== 'all') {
+      html += `<button type="button" class="rename-chip-btn" id="renameSelectedSectionBtn">✎ Rename "${escapeHtml(selectedFilterSection)}"</button>`;
+    }
+    html += `</div>`;
+  }
+
+  if (uniqueSubs.size > 0) {
+    html += `<div class="sub-filter-row">`;
+    html += `<span style="font-size:12px; font-weight:700; color:var(--matcha-dark);">🏷 Sub-Sections:</span>`;
+    html += `<button class="genre-btn ${selectedFilterSubGenre === 'all' ? 'active' : ''}" data-sub="all" style="font-size:11px; padding:4px 10px;">All Sub-Sections</button>`;
+    uniqueSubs.forEach(subName => {
+      html += `<button class="genre-btn ${selectedFilterSubGenre === subName ? 'active' : ''}" data-sub="${escapeHtml(subName)}" style="font-size:11px; padding:4px 10px;">${escapeHtml(subName)}</button>`;
+    });
+    if (selectedFilterSubGenre !== 'all') {
+      html += `<button type="button" class="rename-chip-btn" id="renameSelectedSubBtn">✎ Rename "${escapeHtml(selectedFilterSubGenre)}"</button>`;
+    }
+    html += `</div>`;
+  }
+
+  if (!html) {
+    container.style.display = 'none';
+    return;
+  }
 
   container.innerHTML = html;
   container.style.display = 'flex';
 
-  container.querySelectorAll('.genre-btn').forEach(subBtn => {
-    subBtn.onclick = () => {
-      container.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
-      subBtn.classList.add('active');
-      selectedFilterSubGenre = subBtn.getAttribute('data-sub');
+  container.querySelectorAll('[data-sec]').forEach(secBtn => {
+    secBtn.onclick = () => {
+      selectedFilterSection = secBtn.getAttribute('data-sec');
+      selectedFilterSubGenre = 'all';
+      renderSubFilterRow(container);
       renderAll();
     };
   });
+
+  container.querySelectorAll('[data-sub]').forEach(subBtn => {
+    subBtn.onclick = () => {
+      selectedFilterSubGenre = subBtn.getAttribute('data-sub');
+      renderSubFilterRow(container);
+      renderAll();
+    };
+  });
+
+  const renSecBtn = document.getElementById('renameSelectedSectionBtn');
+  if (renSecBtn) {
+    renSecBtn.onclick = () => renameSectionOrSubGenre('section', selectedFilterSection);
+  }
+  const renSubBtn = document.getElementById('renameSelectedSubBtn');
+  if (renSubBtn) {
+    renSubBtn.onclick = () => renameSectionOrSubGenre('sub_genre', selectedFilterSubGenre);
+  }
 }
 
 function triggerReveal(card){
@@ -1537,7 +1746,7 @@ function triggerReveal(card){
       </div>
       <div>
         <h3 style="margin:4px 0">${escapeHtml(card.name)}</h3>
-        <span class="genre-badge">${escapeHtml(card.genre)}</span>
+        <span class="genre-badge">${escapeHtml([card.genre, card.section, card.sub_genre].filter(Boolean).join(' -- '))}</span>
       </div>
       <button class="btn primary" id="closeRevealBtn" style="width:100%">Add To Album</button>
     </div>
@@ -1552,13 +1761,16 @@ function triggerReveal(card){
   overlay.onclick = (event) => { if (event.target === overlay) overlay.className = "overlay"; };
 }
 
-function renderCardTemplate(c){
+function renderCardTemplate(rawCard){
+  const c = normalizeCard(rawCard);
   const cardIdStr = c.id ? String(c.id) : '';
   const cleanName = c.name ? escapeHtml(c.name) : 'Staged Workspace Drop';
   const rarityKey = c.rarity || 'common';
   const fallbackColor = RARITIES[rarityKey] ? RARITIES[rarityKey].color : '#ccc';
   const fallbackLabel = RARITIES[rarityKey] ? RARITIES[rarityKey].label : 'Common';
   const durationText = c.duration ? `${c.duration} min${c.duration === 1 ? '' : 's'}` : '25 mins';
+  const pathParts = [c.section, c.sub_genre].filter(Boolean);
+  const pathLine = pathParts.length ? `${escapeHtml(pathParts.join(' -- '))}` : '';
 
   return `
   <div class="card r-${rarityKey}" data-id="${cardIdStr}">
@@ -1567,8 +1779,9 @@ function renderCardTemplate(c){
         <img src="${c.image || ''}">
         <div class="fx"></div>
         <div class="num">✦ ${c.date || '6/30/2026'}</div>
-        <span class="genre-tag">${c.genre || 'Game'}</span>
+        <span class="genre-tag">${escapeHtml(c.genre || 'Game')}</span>
         <div class="name">
+          ${pathLine ? `<span class="sub-meta">${pathLine}</span>` : ''}
           <div><b>${cleanName}</b></div>
           <span class="chip" style="background:${fallbackColor}">${fallbackLabel}</span>
         </div>
@@ -1578,14 +1791,20 @@ function renderCardTemplate(c){
         <div>
           <div style="font-family:Fraunces;font-size:14px;font-weight:800;color:var(--primary)">StudyBinder Album</div>
           <hr style="border:none;border-top:2px solid var(--border);margin:6px 0">
-          <p style="font-size:11px;line-height:1.35;color:var(--matcha-dark);margin: 0 0 6px 0;">Processed drop earned cleanly via focused task completion session.</p>
+          <div style="font-size:10px;line-height:1.4;color:var(--matcha-dark);margin-bottom:6px;">
+            <div><b>Category:</b> ${escapeHtml(c.genre || 'Other')}</div>
+            <div><b>Section:</b> ${escapeHtml(c.section || '—')}</div>
+            <div><b>Sub-Section:</b> ${escapeHtml(c.sub_genre || '—')}</div>
+          </div>
         </div>
         
-        <div style="margin-top: auto; width: 100%;">
-          <div style="font-size:10px;opacity:.85;margin-bottom:6px;line-height:1.35;">
-            TRACK RECORD: <b>${c.date || '6/30/2026'}</b><br>
-            UNLOCK TIME: <b>⏱ ${durationText}</b>
+        <div style="margin-top: auto; width: 100%; display:flex; flex-direction:column; gap:5px;">
+          <div style="font-size:10px;opacity:.85;line-height:1.3;">
+            RECORD: <b>${c.date || '6/30/2026'}</b> · <b>⏱ ${durationText}</b>
           </div>
+          <button type="button" class="delete-card-btn edit-card-btn" style="background:#fffdf8;color:#7a6228;border-color:#ead49b;" data-card-id="${escapeHtml(cardIdStr)}">
+            ✎ Edit / Rename
+          </button>
           <button type="button" class="delete-card-btn" data-card-id="${escapeHtml(cardIdStr)}">
             Remove from binder
           </button>
@@ -1628,7 +1847,13 @@ function bindCardInteractions(scope){
       if(!el.classList.contains('flipped') && inner) inner.style.transform = '';
     };
   });
-  scope.querySelectorAll('.delete-card-btn').forEach(btn => {
+  scope.querySelectorAll('.edit-card-btn').forEach(btn => {
+    btn.onclick = (event) => {
+      event.stopPropagation();
+      editSingleCardDetails(btn.dataset.cardId);
+    };
+  });
+  scope.querySelectorAll('.delete-card-btn:not(.edit-card-btn)').forEach(btn => {
     btn.onclick = (event) => {
       event.stopPropagation();
       deleteCardFromAlbum(btn.dataset.cardId);
@@ -1639,7 +1864,7 @@ function bindCardInteractions(scope){
 async function fetchCloudData() {
   if (!supabaseClient) {
     cloudRequestsCache = [
-      {id: 'demo-1', title: 'Add Dark Mode layout setting', details: 'The dashboard background options are bright.', votes: 42, status: 'progress'},
+      {id: 'demo-1', title: 'LNGSHOT -- SHOT CALLER -- Broadcast photocard', details: 'Add broadcast era photocard sets for LNGSHOT.', votes: 42, status: 'progress'},
     ];
     cloudDropsCache = [];
     renderRequestsFeed();
@@ -1681,7 +1906,7 @@ if(document.getElementById('adm-save-btn')) {
     const raritySelect = document.getElementById('adm-rarity');
     const fileInput = document.getElementById('adm-file');
     const admSubGenreInput = document.getElementById('adm-subgenre');
-    const admSubGenreValue = admSubGenreInput ? admSubGenreInput.value.trim() : 'all';
+    const admSubGenreValue = admSubGenreInput ? admSubGenreInput.value.trim() : '';
     
     if(!nameInput.value || !fileInput.files[0]){
       alert("Please write a master template label title and select a graphic file.");
@@ -1807,15 +2032,23 @@ function renderAll(){
   if(document.getElementById('nav-count')) document.getElementById('nav-count').textContent = S.userCards.length;
   if(document.getElementById('pool-count')) document.getElementById('pool-count').textContent = cloudDropsCache.length;
 
+  refreshSectionSuggestions();
+
+  const subContainer = document.getElementById('sub-genre-bar');
+  if (subContainer) renderSubFilterRow(subContainer);
+
   const grid = document.getElementById('collection-grid');
   if(!grid) return;
 
-  let filtered = S.userCards;
+  let filtered = S.userCards.map(normalizeCard);
   if (selectedFilterGenre !== 'all') {
     filtered = filtered.filter(c => c.genre && c.genre.toLowerCase() === selectedFilterGenre.toLowerCase());
   }
-  if (typeof selectedFilterSubGenre !== 'undefined' && selectedFilterSubGenre !== 'all') {
-    filtered = filtered.filter(c => c.sub_genre && c.sub_genre === selectedFilterSubGenre);
+  if (selectedFilterSection !== 'all') {
+    filtered = filtered.filter(c => c.section === selectedFilterSection);
+  }
+  if (selectedFilterSubGenre !== 'all') {
+    filtered = filtered.filter(c => c.sub_genre === selectedFilterSubGenre);
   }
 
   if(filtered.length === 0){
@@ -1853,6 +2086,7 @@ if (document.getElementById('user-photo-file')) {
 
     const wasEmpty = photoQueue.length === 0;
     const defaultGenre = document.getElementById('user-card-genre')?.value || 'Other';
+    const defaultSection = document.getElementById('user-card-section')?.value.trim() || '';
     const defaultSub = document.getElementById('user-card-subgenre')?.value.trim() || '';
     const defaultMins = parseInt(cardMinInput?.value || mInput?.value || '25', 10) || 25;
 
@@ -1864,6 +2098,7 @@ if (document.getElementById('user-photo-file')) {
         data: compressedData,
         name: cleanFileName,
         genre: defaultGenre,
+        section: defaultSection,
         sub_genre: defaultSub,
         minutes: defaultMins
       });
@@ -1940,4 +2175,3 @@ fetchCloudData();
 </script>
 </body>
 </html>
-```[cite: 1]
