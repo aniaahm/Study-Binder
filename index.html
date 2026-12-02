@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ============ MATCHA & PINK WHIMSICAL THEME ============ */
 :root{
@@ -51,10 +50,6 @@ img{user-select:none;-webkit-user-drag:none}
 .stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stat{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:2px solid var(--border);font-size:13px;font-weight:600}
 .stat b{font-weight:800;color:var(--primary)}
-.sync-pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--muted)}
-.sync-pill.synced{border-color:#9fd19f;color:#2f6b2f;background:#f3fbf3}
-.sync-pill.syncing{border-color:#ffd166;color:#8a6200;background:#fffbeb}
-.sync-pill.warn{border-color:#f59ec2;color:#a82454;background:#fff0f5}
 
 .main{width:100%;margin:0;padding:24px 24px 80px}
 .paper{background:var(--paper);border:2px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:24px}
@@ -553,7 +548,6 @@ img{user-select:none;-webkit-user-drag:none}
       <button class="tab voucher-nav-btn" id="openVoucherModalBtn" type="button">🎟 Study Guide Voucher</button>
     </div>
     <div class="stats">
-      <span class="sync-pill" id="cloud-sync-pill" title="Cloud sync status">☁ Local Mode</span>
       <div class="stat">✦ Lv <b id="s-level">1</b></div>
       <div class="stat"><span id="s-xp">0</span>/<span id="s-xpmax">100</span> XP</div>
       <div class="stat">✦ Streak <b id="s-streak">0</b></div>
@@ -642,7 +636,6 @@ img{user-select:none;-webkit-user-drag:none}
                 <option value="T-pop">T-pop</option>
                 <option value="C-drama">C-dramas</option>
                 <option value="T-drama">T-dramas</option>
-                <option value="J-pop">J-pop</option>
                 <option value="Anime">Anime</option>
                 <option value="comics">comics</option>
                 <option value="Game">Game Characters</option>
@@ -673,7 +666,7 @@ img{user-select:none;-webkit-user-drag:none}
           <button class="btn" id="userBrowseBtn" style="font-size:13px;width:100%">📁 Add Photocard(s) to Queue</button>
           
           <p style="font-size: 11px; color: var(--matcha-dark); opacity: 0.85; margin-top: 8px; text-align: center; font-style: italic;">
-              💡 Load your day's batch at once! Organize by Section & Sub-Section (e.g., LNGSHOT -- SHOT CALLER -- Broadcast photocard).
+              💡 Load your day's batch at once! Saved right in your browser (e.g., LNGSHOT -- SHOT CALLER -- Broadcast photocard).
           </p>
         </div>
       </div>
@@ -681,29 +674,28 @@ img{user-select:none;-webkit-user-drag:none}
 
     <div class="paper admin-box" id="adminControlBox">
       <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" id="toggleAdmin">
-        <h3 style="margin:0;color:var(--matcha-dark)">⚙ Owner Management Desk (Drop Pool Setup)</h3>
+        <h3 style="margin:0;color:var(--matcha-dark)">⚙ Local Preset Pool (Optional)</h3>
         <span id="adminArrow">▼ Expand</span>
       </div>
       
       <div id="adminContent" style="display:none;margin-top:15px;border-top:2px solid var(--border);padding-top:15px">
-        <p class="muted" style="margin-top:0">Upload shared global baseline templates into specific category branches for users.</p>
+        <p class="muted" style="margin-top:0">Save local backup templates in your browser when no photo is queued.</p>
         <div class="row">
           <div class="col">
             <div class="form-group">
               <label>Photocard Character Label Title</label>
-              <input type="text" id="adm-name" placeholder="e.g. Wei Wuxian / Lan Wangji">
+              <input type="text" id="adm-name" placeholder="e.g. LNGSHOT Broadcast PC">
             </div>
             <div class="form-group">
               <label>Category Branch Classification</label>
               <select id="adm-genre">
-                 <option value="BL">BL / yaoi </option>
-                 <option value="GL">GL / yuri </option>
-                 <option value="K-pop">K-pop </option>
-                 <option value="K-drama"> k-dramas</option>
+                 <option value="BL">BL / yaoi</option>
+                 <option value="GL">GL / yuri</option>
+                 <option value="K-pop">K-pop</option>
+                 <option value="K-drama">k-dramas</option>
                  <option value="T-pop">T-pop</option>
                  <option value="C-drama">C-dramas</option>
                  <option value="T-drama">T-dramas</option>
-                 <option value="J-pop">J-pop</option>
                  <option value="Anime">Anime</option>
                  <option value="comics">comics</option>
                  <option value="Game">Game Characters</option>
@@ -732,12 +724,12 @@ img{user-select:none;-webkit-user-drag:none}
               <label>Upload Base Artwork Source</label>
               <input type="file" id="adm-file" accept="image/*">
             </div>
-            <button class="btn primary" id="adm-save-btn" style="width:100%;margin-top:6px">Commit Setup to Cloud Drop Pool</button>
+            <button class="btn primary" id="adm-save-btn" style="width:100%;margin-top:6px">Save Template Locally</button>
           </div>
         </div>
         <div style="margin-top:15px;display:flex;align-items:center;justify-content:space-between">
-          <span class="muted">Active Drops Pool Capacity: <b id="pool-count">0</b> master pieces loaded.</span>
-          <button class="btn ghost" id="clearPool" style="font-size:11px;color:red;padding:2px 8px">Wipe Current Cloud Pool</button>
+          <span class="muted">Local Preset Pool: <b id="pool-count">0</b> templates saved.</span>
+          <button class="btn ghost" id="clearPool" style="font-size:11px;color:red;padding:2px 8px">Clear Local Pool</button>
         </div>
       </div>
     </div>
@@ -749,22 +741,6 @@ img{user-select:none;-webkit-user-drag:none}
       <p class="muted">Filter by Category, Section, and Sub-Section — and rename any section or card anytime.</p>
     </header>
 
-    <div id="authContainer" style="max-width: 400px; margin: 0 auto 30px auto; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center;">
-        <h3 style="font-family: Fraunces; color: var(--matcha-dark); margin-top:0;">Access Your Binder Account</h3>
-        <input type="email" id="authEmail" placeholder="Enter email address" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 6px; outline:none;">
-        <input type="password" id="authPassword" placeholder="Enter account password" style="width: 100%; padding: 10px; margin: 8px 0; border: 1px solid var(--border); border-radius: 6px; outline:none;">
-        
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-            <button onclick="handleUserSignUp()" class="btn" style="flex: 1; background: #e2e8f0; color: #334155; font-size:13px;">Sign Up</button>
-            <button onclick="handleUserLogin()" class="btn primary" style="flex: 1; font-size:13px;">Log In</button>
-        </div>
-    </div>
-
-    <div id="accountStatusBanner" style="display:none; max-width: 560px; margin: 0 auto 20px auto; padding: 10px 16px; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-      <span style="font-size:12px; color:var(--matcha-dark);">☁ Signed in as <b id="loggedInEmailDisplay"></b></span>
-      <button type="button" class="btn" id="syncNowBtn" style="padding: 5px 14px; font-size: 12px;">↻ Sync Cloud Now</button>
-    </div>
-
     <div class="genre-bar" id="album-filters">
         <button class="genre-btn active" data-genre="all">Show All Categories</button>
         <button class="genre-btn" data-genre="BL">BL</button>
@@ -772,7 +748,6 @@ img{user-select:none;-webkit-user-drag:none}
         <button class="genre-btn" data-genre="Anime">Anime</button>
         <button class="genre-btn" data-genre="K-pop">K-pop</button>
         <button class="genre-btn" data-genre="T-pop">T-pop</button>
-        <button class="genre-btn" data-genre="J-pop">J-pop</button>      
         <button class="genre-btn" data-genre="k-drama">k-drama</button>
         <button class="genre-btn" data-genre="c-drama">c-drama</button>
         <button class="genre-btn" data-genre="T-drama">T-drama</button>
@@ -834,118 +809,13 @@ img{user-select:none;-webkit-user-drag:none}
 <div class="toasts" id="toasts"></div>
 
 <script>
-/* ============================================================
-   SUPABASE LIVE CONNECTION LAYER CONFIG
-============================================================ */
-const SUPABASE_URL = "https://tssgtdlmnjmbqdljqvdq.supabase.co"; 
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzc2d0ZGxtbmptYnFkbGpxdmRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3NDkyNTksImV4cCI6MjA5ODMyNTI1OX0.NLkAJ5_mj15ugvsEHOdqkxVQuPI-MJty14qrFe9v0tU";
-const ADMIN_PASSWORD = "PPWismylife"; 
+const ADMIN_PASSWORD = "PPWismylife";
 
-let supabaseClient = null;
-if (SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
-  supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
-
-function setSyncBadge(mode, text) {
-  const pill = document.getElementById('cloud-sync-pill');
-  if (!pill) return;
-  pill.className = 'sync-pill' + (mode ? ' ' + mode : '');
-  pill.textContent = text;
-}
-
-function dataUrlToBlob(dataUrl) {
-  const parts = dataUrl.split(',');
-  const mimeMatch = parts[0].match(/:(.*?);/);
-  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-  const binary = atob(parts[1]);
-  const len = binary.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-  return new Blob([bytes], { type: mime });
-}
-
-async function uploadBlobToSupabaseStorage(blob, ext = 'jpg', folder = 'user-cards') {
-  if (!supabaseClient) return null;
-  try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const prefix = session && session.user ? `${folder}/${session.user.id}` : folder;
-    const filePath = `${prefix}/${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${ext}`;
-
-    const { error: uploadError } = await supabaseClient.storage
-      .from('studybinder-uploads')
-      .upload(filePath, blob, {
-        contentType: blob.type || 'image/jpeg',
-        upsert: false
-      });
-
-    if (uploadError) {
-      console.error("Storage upload error:", uploadError);
-      return null;
-    }
-
-    const { data } = supabaseClient.storage
-      .from('studybinder-uploads')
-      .getPublicUrl(filePath);
-
-    return data && data.publicUrl ? data.publicUrl : null;
-  } catch (err) {
-    console.error("Error uploading blob to Supabase Storage:", err);
-    return null;
-  }
-}
-
-async function uploadFileToSupabase(file) {
-  if (!supabaseClient) return null;
-  const fileExt = (file.name.split('.').pop() || 'png').toLowerCase();
-  const url = await uploadBlobToSupabaseStorage(file, fileExt, 'admin-drops');
-  if (!url) {
-    alert("Image upload failed. Please check Supabase Storage bucket permissions.");
-  }
-  return url;
-}
-
-async function uploadDataUrlToSupabase(dataUrl, folder = 'user-cards') {
-  if (!supabaseClient || !dataUrl || !dataUrl.startsWith('data:image/')) return dataUrl;
-  const blob = dataUrlToBlob(dataUrl);
-  const ext = blob.type === 'image/png' ? 'png' : 'jpg';
-  const publicUrl = await uploadBlobToSupabaseStorage(blob, ext, folder);
-  return publicUrl || dataUrl;
-}
-
-// ACCOUNT AUTHENTICATION CALLS
-async function handleUserSignUp() {
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPassword').value;
-  if(!email || !password) return alert("Please fill in all email and password fields.");
-  if (!supabaseClient) return alert("Supabase configuration setup is missing!");
-
-  const { error } = await supabaseClient.auth.signUp({ email, password });
-  if (error) alert("Sign up failure: " + error.message);
-  else alert("Registration check! Please review your mailbox confirmation link verification message.");
-}
-
-async function handleUserLogin() {
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPassword').value;
-  if(!email || !password) return alert("Please fill in all email and password fields.");
-  if (!supabaseClient) return alert("Supabase configuration setup is missing!");
-
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if (error) alert("Login failure: " + error.message);
-  else {
-    toast("✦ Logged in! Syncing your binder...");
-    await loadUserData();
-    await migrateLegacyBase64Assets();
-    await flushCloudStateNow();
-  }
-}
-
-/* =======================================================
-   ENGINE CONTROLS & PERSISTENT STATE + SLEEP/WAKE SAFETY
-======================================================= */
 const LOCAL_STATE_KEY = 'studybinder_saved_state_v1';
 const LOCAL_QUEUE_KEY = 'studybinder_saved_queue_v1';
 const LOCAL_TIMER_KEY = 'studybinder_saved_timer_v1';
+const LOCAL_POOL_KEY = 'studybinder_local_pool_v1';
+const LOCAL_REQUESTS_KEY = 'studybinder_local_requests_v1';
 
 const RARITIES = {
   common:    {label:'Common',    color:'#94a3b8', weight:55, xp:10},
@@ -963,10 +833,8 @@ const DEFAULT_STATE = {
   lastStudyDate: null,
   lastMinutesSetting: 25,
   userCards: [],
-  deletedCardIds: [],
-  localVotedList: [],
-  updatedAt: 0
-}; 
+  localVotedList: []
+};
 
 function normalizeCard(c) {
   let sectionVal = (c && typeof c.section === 'string') ? c.section.trim() : '';
@@ -979,8 +847,7 @@ function normalizeCard(c) {
   return {
     ...c,
     section: sectionVal,
-    sub_genre: subVal,
-    updatedAt: typeof c?.updatedAt === 'number' ? c.updatedAt : 0
+    sub_genre: subVal
   };
 }
 
@@ -994,11 +861,9 @@ function loadLocalState() {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
       userCards: cards,
-      deletedCardIds: Array.isArray(parsed.deletedCardIds) ? parsed.deletedCardIds : [],
       localVotedList: Array.isArray(parsed.localVotedList) ? parsed.localVotedList : []
     };
   } catch (e) {
-    console.warn("Could not read local progress:", e);
     return structuredClone(DEFAULT_STATE);
   }
 }
@@ -1008,8 +873,17 @@ function saveLocalState() {
     localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(S));
     return true;
   } catch (e) {
-    console.warn("Could not write local progress (quota or storage error):", e);
-    setSyncBadge('warn', '⚠ Local Storage Full');
+    // If browser storage is tight, trim oldest card only if needed so new unlock still saves
+    if (Array.isArray(S.userCards) && S.userCards.length > 1) {
+      S.userCards.shift();
+      try {
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(S));
+        toast("⚠ Storage nearly full—removed oldest card to save new unlock.");
+        return true;
+      } catch (e2) {
+        return false;
+      }
+    }
     return false;
   }
 }
@@ -1032,11 +906,8 @@ function loadLocalQueue() {
 function saveLocalQueue() {
   try {
     localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(photoQueue));
-    return true;
   } catch (e) {
     console.warn("Could not write local queue:", e);
-    toast("⚠ Browser storage full—log into Supabase to upload cards directly to cloud storage.");
-    return false;
   }
 }
 
@@ -1068,231 +939,11 @@ function saveTimerSnapshot() {
 }
 
 let S = loadLocalState();
-let saveTimeout = null;
-let isSyncingCloud = false;
-let pendingCloudFlush = false;
 
-async function migrateLegacyBase64Assets() {
-  if (!supabaseClient) return;
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) return;
-
-  let changedCards = false;
-  for (let i = 0; i < S.userCards.length; i++) {
-    const c = S.userCards[i];
-    if (c && typeof c.image === 'string' && c.image.startsWith('data:image/')) {
-      const uploadedUrl = await uploadDataUrlToSupabase(c.image, 'user-cards');
-      if (uploadedUrl && uploadedUrl !== c.image) {
-        S.userCards[i] = { ...c, image: uploadedUrl, updatedAt: Date.now() };
-        changedCards = true;
-      }
-    }
-  }
-  if (changedCards) {
-    saveLocalState();
-    renderAll();
-  }
-
-  let changedQueue = false;
-  for (let i = 0; i < photoQueue.length; i++) {
-    const q = photoQueue[i];
-    if (q && typeof q.data === 'string' && q.data.startsWith('data:image/')) {
-      const uploadedUrl = await uploadDataUrlToSupabase(q.data, 'user-queue');
-      if (uploadedUrl && uploadedUrl !== q.data) {
-        photoQueue[i] = { ...q, data: uploadedUrl };
-        changedQueue = true;
-      }
-    }
-  }
-  if (changedQueue) {
-    saveLocalQueue();
-    renderQueueUI();
-  }
-}
-
-async function flushCloudStateNow() {
-  if (!supabaseClient) return false;
-  if (saveTimeout) {
-    clearTimeout(saveTimeout);
-    saveTimeout = null;
-  }
-  if (isSyncingCloud) {
-    pendingCloudFlush = true;
-    return false;
-  }
-
-  try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) {
-      setSyncBadge('', '☁ Local Mode');
-      return false;
-    }
-
-    isSyncingCloud = true;
-    setSyncBadge('syncing', '☁ Syncing...');
-
-    // Ensure any data:image cards are uploaded to Storage before upserting state_data
-    for (let i = 0; i < S.userCards.length; i++) {
-      const c = S.userCards[i];
-      if (c && typeof c.image === 'string' && c.image.startsWith('data:image/')) {
-        const uploadedUrl = await uploadDataUrlToSupabase(c.image, 'user-cards');
-        if (uploadedUrl && uploadedUrl !== c.image) {
-          S.userCards[i] = { ...c, image: uploadedUrl };
-        }
-      }
-    }
-    saveLocalState();
-
-    const { error } = await supabaseClient
-      .from('user_states')
-      .upsert({ 
-        user_id: session.user.id, 
-        state_data: S,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
-
-    if (error) {
-      console.error("Error syncing state to Supabase:", error);
-      setSyncBadge('warn', '⚠ Sync Retry Needed');
-      return false;
-    }
-
-    setSyncBadge('synced', '☁ Cloud Synced');
-    return true;
-  } catch (err) {
-    console.error("Exception syncing state to Supabase:", err);
-    setSyncBadge('warn', '⚠ Offline / Saved Locally');
-    return false;
-  } finally {
-    isSyncingCloud = false;
-    if (pendingCloudFlush) {
-      pendingCloudFlush = false;
-      flushCloudStateNow();
-    }
-  }
-}
-
-async function loadUserData() {
-  if (!supabaseClient) return;
-  try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) {
-      setSyncBadge('', '☁ Local Mode');
-      return;
-    }
-
-    const authBox = document.getElementById('authContainer');
-    const accBanner = document.getElementById('accountStatusBanner');
-    const emailDisplay = document.getElementById('loggedInEmailDisplay');
-    if (authBox) authBox.style.display = 'none';
-    if (accBanner) accBanner.style.display = 'flex';
-    if (emailDisplay) emailDisplay.textContent = session.user.email || 'Signed-in Collector';
-
-    setSyncBadge('syncing', '☁ Loading Cloud...');
-    
-    const { data, error } = await supabaseClient
-      .from('user_states')
-      .select('state_data')
-      .eq('user_id', session.user.id)
-      .single();
-
-    if (error && error.code !== 'PGRST116') {
-      console.error("Error fetching user state:", error);
-      setSyncBadge('warn', '⚠ Offline / Local Copy');
-      return;
-    }
-      
-    if (data && data.state_data) {
-      const cloudState = data.state_data;
-      const localState = loadLocalState();
-
-      const deletedSet = new Set([
-        ...(Array.isArray(localState.deletedCardIds) ? localState.deletedCardIds.map(String) : []),
-        ...(Array.isArray(cloudState.deletedCardIds) ? cloudState.deletedCardIds.map(String) : [])
-      ]);
-
-      // Union merge cards from both local and cloud so sleep/wake never wipes newer local unlocks
-      const mergedMap = new Map();
-      (Array.isArray(cloudState.userCards) ? cloudState.userCards : []).forEach(c => {
-        if (c && c.id && !deletedSet.has(String(c.id))) {
-          mergedMap.set(String(c.id), normalizeCard(c));
-        }
-      });
-      (Array.isArray(localState.userCards) ? localState.userCards : []).forEach(c => {
-        if (c && c.id && !deletedSet.has(String(c.id))) {
-          const existing = mergedMap.get(String(c.id));
-          if (!existing) {
-            mergedMap.set(String(c.id), normalizeCard(c));
-          } else {
-            const localNewer = (c.updatedAt || 0) >= (existing.updatedAt || 0);
-            mergedMap.set(String(c.id), normalizeCard(localNewer ? { ...existing, ...c } : { ...c, ...existing }));
-          }
-        }
-      });
-
-      const mergedCards = Array.from(mergedMap.values());
-      const cloudLevel = cloudState.level || 1;
-      const localLevel = localState.level || 1;
-      const cloudXp = cloudState.xp || 0;
-      const localXp = localState.xp || 0;
-
-      const useCloudProgress = cloudLevel > localLevel || (cloudLevel === localLevel && cloudXp > localXp);
-      const localHadUnsyncedCards = mergedCards.length > (Array.isArray(cloudState.userCards) ? cloudState.userCards.length : 0);
-
-      S = {
-        ...structuredClone(DEFAULT_STATE),
-        ...(useCloudProgress ? cloudState : localState),
-        level: Math.max(cloudLevel, localLevel),
-        xp: useCloudProgress ? cloudXp : localXp,
-        streak: Math.max(cloudState.streak || 0, localState.streak || 0),
-        lastStudyDate: [cloudState.lastStudyDate, localState.lastStudyDate].filter(Boolean).sort().pop() || null,
-        userCards: mergedCards,
-        deletedCardIds: Array.from(deletedSet).slice(-200),
-        localVotedList: Array.from(new Set([
-          ...(Array.isArray(localState.localVotedList) ? localState.localVotedList : []),
-          ...(Array.isArray(cloudState.localVotedList) ? cloudState.localVotedList : [])
-        ])),
-        updatedAt: Math.max(cloudState.updatedAt || 0, localState.updatedAt || 0)
-      };
-
-      saveLocalState();
-      if (typeof renderAll === 'function') renderAll();
-
-      if (localHadUnsyncedCards) {
-        await flushCloudStateNow();
-      } else {
-        setSyncBadge('synced', '☁ Cloud Synced');
-      }
-    } else {
-      // First-time cloud sync for an account with existing local cards
-      if (S.userCards.length > 0 || S.xp > 0 || S.level > 1) {
-        await flushCloudStateNow();
-      } else {
-        setSyncBadge('synced', '☁ Cloud Synced');
-      }
-    }
-  } catch (err) {
-    console.error("Error loading user state from Supabase:", err);
-    setSyncBadge('warn', '⚠ Offline / Local Copy');
-  }
-}
-
-function save(immediate = false) {
+function save() {
   S.lastMinutesSetting = timerMin;
-  S.updatedAt = Date.now();
   saveLocalState();
   if (typeof renderAll === 'function') renderAll();
-  if (!supabaseClient) return;
-
-  if (immediate) {
-    flushCloudStateNow();
-    return;
-  }
-  
-  if (saveTimeout) clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(() => {
-    flushCloudStateNow();
-  }, 500);
 }
 
 function xpForLevel(l){ return 100 + (l-1)*60 }
@@ -1329,29 +980,29 @@ if (document.getElementById('openVoucherModalBtn')) {
         <div class="gift-voucher-inner">
           <div class="voucher-header">
             <span class="voucher-ribbon">🎀 Collector's Study Pass</span>
-            <span class="voucher-serial">NO. 003 ✦ CLOUD STORAGE EDITION</span>
+            <span class="voucher-serial">NO. 002 ✦ SECTIONS EDITION</span>
           </div>
           <h3 style="margin:0 0 12px 0; font-size:20px; color:var(--matcha-dark);">How to Use StudyBinder</h3>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="voucher-step">
               <h4><span class="voucher-step-num">1</span> Stage 1 or Multiple Photocards</h4>
-              <p>Click <b>Add Photocard(s) to Queue</b> to select one or several photos at once. Signed-in photos upload straight to <b>Supabase Storage</b> so your binder never hits browser size limits.</p>
+              <p>Click <b>Add Photocard(s) to Queue</b> to pick one or several photos. Everything saves right in your browser with no account or cloud needed.</p>
             </div>
             <div class="voucher-step">
               <h4><span class="voucher-step-num">2</span> Build Category → Section → Sub-Section</h4>
-              <p>Tap any thumbnail to set its <b>Photocard / Variant Name</b> (e.g. <i>Broadcast photocard</i>), <b>Category</b>, <b>Section</b> (e.g. <i>LNGSHOT</i>), <b>Sub-Section / Era</b> (e.g. <i>SHOT CALLER</i>), and individual <b>Study Minutes</b>.</p>
+              <p>Tap any thumbnail to set its <b>Photocard / Variant Name</b> (e.g. <i>Broadcast photocard</i>), <b>Category</b>, <b>Section</b> (e.g. <i>LNGSHOT</i>), <b>Sub-Section / Era</b> (e.g. <i>SHOT CALLER</i>), and <b>Card Mins</b>.</p>
             </div>
             <div class="voucher-step">
-              <h4><span class="voucher-step-num">3</span> Complete & Instant Cloud Save</h4>
-              <p>Hit <b>Start Track</b>. When time finishes, your card unlocks and flushes immediately to Supabase before auto-starting the next queued card—safe even if you close your laptop lid.</p>
+              <h4><span class="voucher-step-num">3</span> Instant Save on Unlock</h4>
+              <p>Hit <b>Start Track</b>. When time finishes, your card unlocks and saves straight to your browser immediately—even if you fold your laptop right after.</p>
             </div>
             <div class="voucher-step">
               <h4><span class="voucher-step-num">4</span> Filter & Rename Sections Anytime</h4>
-              <p>Open <b>Collection Album</b> to drill down by Category, Section, and Sub-Section. Use <b>Rename</b> on the filter bar — or <b>Edit / Rename</b> on any card's back — to rename anything later.</p>
+              <p>Open <b>Collection Album</b> to filter by Category, Section, and Sub-Section. Click <b>Rename</b> on the filter bar — or <b>Edit / Rename</b> on any card's back — to rename anything later.</p>
             </div>
           </div>
           <div class="voucher-footer">
-            <div>✦ <b>Sleep/Wake Protection Active:</b> Unlocked cards merge safely across sleep/wake without overwriting newer cards.</div>
+            <div>✦ <b>Local Auto-Save:</b> Cards, sections, XP, streak & timer stay saved in this browser.</div>
             <div class="rarity-legend">
               <span><b>Tiers:</b></span>
               <span class="rarity-pill" style="background:var(--common)">Common 55%</span>
@@ -1371,7 +1022,7 @@ if (document.getElementById('openVoucherModalBtn')) {
 }
 
 /* ============================================================
-   QUEUE & TIMER IMPLEMENTATION (WITH SLEEP/WAKE SAFETY)
+   QUEUE & TIMER IMPLEMENTATION
 ============================================================ */
 let photoQueue = loadLocalQueue();
 const savedTimer = loadSavedTimer();
@@ -1514,10 +1165,8 @@ document.addEventListener('visibilitychange', () => {
     saveLocalState();
     saveLocalQueue();
     saveTimerSnapshot();
-    if (saveTimeout) flushCloudStateNow();
-  } else {
-    if (timerInt) syncTimerToClock();
-    loadUserData();
+  } else if (timerInt) {
+    syncTimerToClock();
   }
 });
 window.addEventListener('focus', () => {
@@ -1527,7 +1176,6 @@ window.addEventListener('pagehide', () => {
   saveLocalState();
   saveLocalQueue();
   saveTimerSnapshot();
-  if (saveTimeout) flushCloudStateNow();
 });
 window.addEventListener('beforeunload', () => {
   saveLocalState();
@@ -1535,7 +1183,7 @@ window.addEventListener('beforeunload', () => {
   saveTimerSnapshot();
 });
 
-async function tDone(){
+function tDone(){
   tPause();
   timerPausedRemaining = null;
   const rarity = rollRarity();
@@ -1556,25 +1204,25 @@ async function tDone(){
     name: (activeCard && activeCard.name.trim()) || titleField || 'Staged Workspace Drop',
     genre: activeCard ? activeCard.genre : genreField,
     section: (activeCard && (activeCard.section || '').trim()) || sectionField || '',
-    sub_genre: (activeCard && (activeCard.sub_genre || '').trim()) || subGenreField || '',
-    updatedAt: Date.now()
+    sub_genre: (activeCard && (activeCard.sub_genre || '').trim()) || subGenreField || ''
   };
 
   if (activeCard) {
-    // Upload to Supabase Storage if it hasn't been uploaded yet
-    finalCardData.image = await uploadDataUrlToSupabase(activeCard.data, 'user-cards');
+    finalCardData.image = activeCard.data;
     photoQueue.splice(activeQueueIdx, 1);
     if (activeQueueIdx >= photoQueue.length) activeQueueIdx = 0;
     saveLocalQueue();
-  } else if (cloudDropsCache.length > 0) {
-    let matches = cloudDropsCache.filter(item => item.rarity === rarity);
-    let randomTemplate = matches.length > 0 ? matches[Math.floor(Math.random() * matches.length)] : cloudDropsCache[Math.floor(Math.random() * cloudDropsCache.length)];
-    finalCardData.image = randomTemplate.image;
-    finalCardData.name = randomTemplate.name;
-    finalCardData.genre = randomTemplate.genre || 'Other';
-    const normTemplate = normalizeCard(randomTemplate);
-    if (normTemplate.section) finalCardData.section = normTemplate.section;
-    if (normTemplate.sub_genre) finalCardData.sub_genre = normTemplate.sub_genre;
+  } else if (localPoolCache.length > 0) {
+    const matches = localPoolCache.filter(item => item.rarity === rarity);
+    const chosen = matches.length > 0
+      ? matches[Math.floor(Math.random() * matches.length)]
+      : localPoolCache[Math.floor(Math.random() * localPoolCache.length)];
+    finalCardData.image = chosen.image;
+    finalCardData.name = chosen.name;
+    finalCardData.genre = chosen.genre || 'Other';
+    const normChosen = normalizeCard(chosen);
+    if (normChosen.section) finalCardData.section = normChosen.section;
+    if (normChosen.sub_genre) finalCardData.sub_genre = normChosen.sub_genre;
   } else {
     finalCardData.image = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23fff0f5"/><text x="50" y="55" font-family="sans-serif" font-size="8" text-anchor="middle" fill="%233a4f3a">Standard Drop</text></svg>';
   }
@@ -1588,8 +1236,8 @@ async function tDone(){
     S.lastStudyDate = today;
   }
 
-  // Flush immediately to Supabase so folding/closing the laptop never loses unlocked cards
-  save(true);
+  // Save immediately to browser localStorage before anything else
+  save();
   triggerReveal(finalCardData);
   selectQueueItem(activeQueueIdx, true);
   renderAll();
@@ -1602,7 +1250,7 @@ async function tDone(){
 }
 
 /* ============================================================
-   QUEUE MANAGEMENT & IMAGE COMPRESSION + STORAGE UPLOAD
+   QUEUE MANAGEMENT & COMPACT LOCAL IMAGE COMPRESSION
 ============================================================ */
 function selectQueueItem(idx, forceResetTimer = false) {
   const emptyState = document.getElementById('pre-empty-state');
@@ -1700,7 +1348,7 @@ if (document.getElementById('clearQueueBtn')) {
   };
 }
 
-function compressImageToBlob(file, maxWidth = 650, quality = 0.85) {
+function compressImageFile(file, maxWidth = 480, quality = 0.78) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -1712,10 +1360,7 @@ function compressImageToBlob(file, maxWidth = 650, quality = 0.85) {
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', quality);
-        canvas.toBlob((blob) => {
-          resolve({ blob: blob || dataUrlToBlob(dataUrl), dataUrl });
-        }, 'image/jpeg', quality);
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = e.target.result;
     };
@@ -1723,8 +1368,24 @@ function compressImageToBlob(file, maxWidth = 650, quality = 0.85) {
   });
 }
 
-let cloudDropsCache = [];
-let cloudRequestsCache = [];
+let localPoolCache = (() => {
+  try {
+    const raw = localStorage.getItem(LOCAL_POOL_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+})();
+
+let localRequestsCache = (() => {
+  try {
+    const raw = localStorage.getItem(LOCAL_REQUESTS_KEY);
+    return raw ? JSON.parse(raw) : [
+      { id: 'demo-1', title: 'LNGSHOT -- SHOT CALLER -- Broadcast photocard', details: 'Add broadcast era photocard sets for LNGSHOT.', votes: 42, status: 'progress' }
+    ];
+  } catch (e) {
+    return [{ id: 'demo-1', title: 'LNGSHOT -- SHOT CALLER -- Broadcast photocard', details: 'Add broadcast era photocard sets for LNGSHOT.', votes: 42, status: 'progress' }];
+  }
+})();
+
 let selectedFilterGenre = 'all';
 let selectedFilterSection = 'all';
 let selectedFilterSubGenre = 'all';
@@ -1786,7 +1447,6 @@ function renameSectionOrSubGenre(mode, currentValue) {
   if (nextVal === currentValue) return;
 
   let updatedCount = 0;
-  const now = Date.now();
   S.userCards = S.userCards.map(rawCard => {
     const c = normalizeCard(rawCard);
     const matchesGenre = selectedFilterGenre === 'all' || (c.genre && c.genre.toLowerCase() === selectedFilterGenre.toLowerCase());
@@ -1794,13 +1454,13 @@ function renameSectionOrSubGenre(mode, currentValue) {
 
     if (mode === 'section' && c.section === currentValue) {
       updatedCount++;
-      return { ...c, section: nextVal, updatedAt: now };
+      return { ...c, section: nextVal };
     }
     if (mode === 'sub_genre') {
       const matchesSection = selectedFilterSection === 'all' || c.section === selectedFilterSection;
       if (matchesSection && c.sub_genre === currentValue) {
         updatedCount++;
-        return { ...c, sub_genre: nextVal, updatedAt: now };
+        return { ...c, sub_genre: nextVal };
       }
     }
     return c;
@@ -1809,7 +1469,7 @@ function renameSectionOrSubGenre(mode, currentValue) {
   if (mode === 'section' && selectedFilterSection === currentValue) selectedFilterSection = nextVal;
   if (mode === 'sub_genre' && selectedFilterSubGenre === currentValue) selectedFilterSubGenre = nextVal;
 
-  save(true);
+  save();
   toast(`✦ Renamed ${labelText} to "${nextVal}" (${updatedCount} card${updatedCount === 1 ? '' : 's'} updated)`);
   const subContainer = document.getElementById('sub-genre-bar');
   if (subContainer) renderSubFilterRow(subContainer);
@@ -1826,7 +1486,7 @@ function editSingleCardDetails(cardId) {
   if (!overlay || !modal) return;
   overlay.className = 'overlay open';
 
-  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','J-pop','Anime','comics','Game','Vtubers','Other'];
+  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','Anime','comics','Game','Vtubers','Other'];
   modal.innerHTML = `
     <div style="text-align:left;">
       <h3 style="margin:0 0 12px 0; font-family:Fraunces; color:var(--matcha-dark);">✎ Edit Photocard & Section</h3>
@@ -1863,10 +1523,9 @@ function editSingleCardDetails(cardId) {
       name: document.getElementById('edit-c-name').value.trim() || current.name || 'Staged Workspace Drop',
       genre: document.getElementById('edit-c-genre').value || current.genre || 'Other',
       section: document.getElementById('edit-c-section').value.trim(),
-      sub_genre: document.getElementById('edit-c-sub').value.trim(),
-      updatedAt: Date.now()
+      sub_genre: document.getElementById('edit-c-sub').value.trim()
     };
-    save(true);
+    save();
     overlay.className = 'overlay';
     toast("✦ Card & section details updated!");
     const subContainer = document.getElementById('sub-genre-bar');
@@ -2058,9 +1717,7 @@ function deleteCardFromAlbum(cardId) {
     toast("That card could not be found. Please refresh and try again.");
     return;
   }
-  if (!Array.isArray(S.deletedCardIds)) S.deletedCardIds = [];
-  if (!S.deletedCardIds.includes(String(cardId))) S.deletedCardIds.push(String(cardId));
-  save(true);
+  save();
   toast("Photocard removed from your binder.");
   renderAll();
 }
@@ -2098,27 +1755,6 @@ function bindCardInteractions(scope){
   });
 }
 
-async function fetchCloudData() {
-  if (!supabaseClient) {
-    cloudRequestsCache = [
-      {id: 'demo-1', title: 'LNGSHOT -- SHOT CALLER -- Broadcast photocard', details: 'Add broadcast era photocard sets for LNGSHOT.', votes: 42, status: 'progress'},
-    ];
-    cloudDropsCache = [];
-    renderRequestsFeed();
-    renderAll();
-    return;
-  }
-  
-  const reqRes = await supabaseClient.from('community_requests').select('*');
-  if (!reqRes.error && reqRes.data) cloudRequestsCache = reqRes.data;
-
-  const dropRes = await supabaseClient.from('master_drops_pool').select('*');
-  if (!dropRes.error && dropRes.data) cloudDropsCache = dropRes.data;
-
-  renderRequestsFeed();
-  renderAll();
-}
-
 let logoClicks = 0;
 if(document.getElementById('hiddenAdminTrigger')) {
   document.getElementById('hiddenAdminTrigger').addEventListener('click', () => {
@@ -2144,98 +1780,76 @@ if(document.getElementById('adm-save-btn')) {
     const fileInput = document.getElementById('adm-file');
     const admSubGenreInput = document.getElementById('adm-subgenre');
     const admSubGenreValue = admSubGenreInput ? admSubGenreInput.value.trim() : '';
-    
+
     if(!nameInput.value || !fileInput.files[0]){
-      alert("Please write a master template label title and select a graphic file.");
+      alert("Please write a template label title and select an image file.");
       return;
     }
 
-    if(typeof toast === 'function') toast("✦ Uploading image to Supabase Storage...");
-    const publicUrl = await uploadFileToSupabase(fileInput.files[0]);
-    if (!publicUrl) return;
-
-    if (supabaseClient) {
-      const { error } = await supabaseClient
-        .from('master_drops_pool')
-        .insert([{ 
-          name: nameInput.value, 
-          genre: genreSelect.value, 
-          sub_genre: admSubGenreValue || 'all', 
-          rarity: raritySelect.value, 
-          image: publicUrl 
-        }]);
-      if(error) {
-        alert("Database insert error: " + error.message);
-      } else {
-        if(typeof toast === 'function') toast("✦ Custom design template saved to Cloud Database!");
-        if(typeof fetchCloudData === 'function') fetchCloudData();
-      }
-    }
+    const imgData = await compressImageFile(fileInput.files[0]);
+    localPoolCache.push({
+      name: nameInput.value.trim(),
+      genre: genreSelect.value,
+      sub_genre: admSubGenreValue || 'all',
+      rarity: raritySelect.value,
+      image: imgData
+    });
+    try { localStorage.setItem(LOCAL_POOL_KEY, JSON.stringify(localPoolCache)); } catch (e) {}
     nameInput.value = "";
     fileInput.value = "";
     if(admSubGenreInput) admSubGenreInput.value = "";
+    toast("✦ Saved template locally!");
+    renderAll();
   };
 }
 
 if(document.getElementById('clearPool')) {
-  document.getElementById('clearPool').onclick = async () => {
-    if(confirm("Purge master cloud preset template pool values?")){
-      if(supabaseClient) {
-        await supabaseClient.from('master_drops_pool').delete().neq('name', 'placeholder_safety_row');
-        fetchCloudData();
-      } else {
-        cloudDropsCache = []; renderAll();
-      }
+  document.getElementById('clearPool').onclick = () => {
+    if(confirm("Clear saved local preset templates?")){
+      localPoolCache = [];
+      try { localStorage.setItem(LOCAL_POOL_KEY, '[]'); } catch (e) {}
+      renderAll();
     }
   };
 }
 
 if(document.getElementById('ideaForm')) {
-  document.getElementById('ideaForm').addEventListener('submit', async function(e) {
+  document.getElementById('ideaForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const title = document.getElementById('ideaTitle').value.trim();
     const details = document.getElementById('ideaDetails').value.trim();
     const generatedId = 'req-' + Date.now();
-    
-    if (supabaseClient) {
-      await supabaseClient.from('community_requests').insert([{ id: generatedId, title, details, votes: 1, status: 'review' }]);
-      S.localVotedList.push(generatedId); save(true); fetchCloudData();
-    } else {
-      cloudRequestsCache.unshift({ id: generatedId, title, details, votes: 1, status: 'review' });
-      S.localVotedList.push(generatedId); save(); renderRequestsFeed();
-    }
+
+    localRequestsCache.unshift({ id: generatedId, title, details, votes: 1, status: 'review' });
+    S.localVotedList.push(generatedId);
+    try { localStorage.setItem(LOCAL_REQUESTS_KEY, JSON.stringify(localRequestsCache)); } catch (err) {}
+    save();
+    renderRequestsFeed();
     document.getElementById('ideaForm').reset();
-    toast("✦ PC Request submitted to the board!");
+    toast("✦ PC Request added!");
   });
 }
 
-async function handleVote(id) {
+function handleVote(id) {
   const isVoted = S.localVotedList.includes(id);
-  const TargetRow = cloudRequestsCache.find(r => r.id === id);
-  if (!TargetRow) return;
+  const targetRow = localRequestsCache.find(r => r.id === id);
+  if (!targetRow) return;
 
-  let nextVoteValue = isVoted ? (TargetRow.votes || 1) - 1 : (TargetRow.votes || 0) + 1;
+  let nextVoteValue = isVoted ? (targetRow.votes || 1) - 1 : (targetRow.votes || 0) + 1;
   if(nextVoteValue < 0) nextVoteValue = 0;
 
-  if (supabaseClient) {
-    const { error } = await supabaseClient.from('community_requests').update({ votes: nextVoteValue }).eq('id', id);
-    if (!error) {
-      if (isVoted) S.localVotedList = S.localVotedList.filter(item => item !== id);
-      else S.localVotedList.push(id);
-      save(true); fetchCloudData();
-    }
-  } else {
-    TargetRow.votes = nextVoteValue;
-    if (isVoted) S.localVotedList = S.localVotedList.filter(item => item !== id);
-    else S.localVotedList.push(id);
-    save(); renderRequestsFeed();
-  }
+  targetRow.votes = nextVoteValue;
+  if (isVoted) S.localVotedList = S.localVotedList.filter(item => item !== id);
+  else S.localVotedList.push(id);
+  try { localStorage.setItem(LOCAL_REQUESTS_KEY, JSON.stringify(localRequestsCache)); } catch (err) {}
+  save();
+  renderRequestsFeed();
 }
 
 function renderRequestsFeed() {
   const container = document.getElementById('ideasContainer');
   if(!container) return;
-  const sortedRequests = [...cloudRequestsCache].sort((a,b) => (b.votes || 0) - (a.votes || 0));
+  const sortedRequests = [...localRequestsCache].sort((a,b) => (b.votes || 0) - (a.votes || 0));
   if(sortedRequests.length === 0) {
     container.innerHTML = `<p class="muted" style="padding:20px; text-align:center;">No suggestions dropped yet.</p>`;
     return;
@@ -2267,7 +1881,7 @@ function renderAll(){
   if(document.getElementById('s-xpmax')) document.getElementById('s-xpmax').textContent = xpForLevel(S.level);
   if(document.getElementById('s-streak')) document.getElementById('s-streak').textContent = S.streak;
   if(document.getElementById('nav-count')) document.getElementById('nav-count').textContent = S.userCards.length;
-  if(document.getElementById('pool-count')) document.getElementById('pool-count').textContent = cloudDropsCache.length;
+  if(document.getElementById('pool-count')) document.getElementById('pool-count').textContent = localPoolCache.length;
 
   refreshSectionSuggestions();
 
@@ -2302,7 +1916,7 @@ document.querySelectorAll('#tabs .tab[data-page]').forEach(t => t.onclick = () =
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const targetPage = document.getElementById('page-'+t.dataset.page);
   if(targetPage) targetPage.classList.add('active');
-  if (t.dataset.page === 'requests' || t.dataset.page === 'study') fetchCloudData();
+  if (t.dataset.page === 'requests') renderRequestsFeed();
   renderAll();
 });
 
@@ -2311,14 +1925,6 @@ setupDynamicSubFilters();
 if(document.getElementById('t-start')) document.getElementById('t-start').onclick = tStart;
 if(document.getElementById('t-pause')) document.getElementById('t-pause').onclick = tPause;
 if(document.getElementById('t-reset')) document.getElementById('t-reset').onclick = tReset;
-
-if(document.getElementById('syncNowBtn')) {
-  document.getElementById('syncNowBtn').onclick = async () => {
-    await migrateLegacyBase64Assets();
-    const ok = await flushCloudStateNow();
-    if (ok) toast("✦ Binder & Storage synced with Supabase!");
-  };
-}
 
 if(document.getElementById('userBrowseBtn')) {
   document.getElementById('userBrowseBtn').onclick = () => document.getElementById('user-photo-file').click();
@@ -2335,27 +1941,12 @@ if (document.getElementById('user-photo-file')) {
     const defaultSub = document.getElementById('user-card-subgenre')?.value.trim() || '';
     const defaultMins = parseInt(cardMinInput?.value || mInput?.value || '25', 10) || 25;
 
-    let uploadedToCloudCount = 0;
-    const isSignedIn = supabaseClient && Boolean((await supabaseClient.auth.getSession()).data.session);
-    if (isSignedIn) {
-      toast(`✦ Uploading ${files.length} photocard${files.length > 1 ? 's' : ''} to Supabase Storage...`);
-    }
-
     for (const f of files) {
-      const { blob, dataUrl } = await compressImageToBlob(f);
-      let imageSource = dataUrl;
-      if (isSignedIn) {
-        const publicUrl = await uploadBlobToSupabaseStorage(blob, 'jpg', 'user-queue');
-        if (publicUrl) {
-          imageSource = publicUrl;
-          uploadedToCloudCount++;
-        }
-      }
-
+      const compressedData = await compressImageFile(f);
       const cleanFileName = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
       photoQueue.push({
         id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        data: imageSource,
+        data: compressedData,
         name: cleanFileName,
         genre: defaultGenre,
         section: defaultSection,
@@ -2367,11 +1958,7 @@ if (document.getElementById('user-photo-file')) {
     e.target.value = '';
     saveLocalQueue();
     selectQueueItem(wasEmpty ? 0 : activeQueueIdx, wasEmpty);
-    if (uploadedToCloudCount > 0) {
-      toast(`✦ ${uploadedToCloudCount} photocard${uploadedToCloudCount > 1 ? 's' : ''} saved to Supabase Storage & queued!`);
-    } else {
-      toast(`✦ Added ${files.length} photocard${files.length > 1 ? 's' : ''} to your queue!`);
-    }
+    toast(`✦ Added ${files.length} photocard${files.length > 1 ? 's' : ''} to your queue!`);
   };
 }
 
@@ -2390,25 +1977,10 @@ function toast(msg){
   if(!container) return;
   const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
   container.appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 2600);
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 2200);
 }
 
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
-
-if (supabaseClient) {
-  supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
-    if (session) {
-      await loadUserData();
-      await migrateLegacyBase64Assets();
-    }
-  });
-
-  supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    if (session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
-      await loadUserData();
-    }
-  });
-}
 
 if (photoQueue.length > 0) {
   selectQueueItem(activeQueueIdx, false);
@@ -2434,7 +2006,7 @@ if (savedTimer) {
 }
 
 renderAll();
-fetchCloudData();
+renderRequestsFeed();
 </script>
 </body>
 </html>
