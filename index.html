@@ -1415,10 +1415,10 @@ let localRequestsCache = (() => {
   try {
     const raw = localStorage.getItem(LOCAL_REQUESTS_KEY);
     return raw ? JSON.parse(raw) : [
-      { id: 'demo-1', title: 'LNGSHOT -- SHOT CALLER -- Broadcast photocard', details: 'Add broadcast era photocard sets for LNGSHOT.', votes: 42, status: 'progress' }
+      { id: 'demo-1', title: 'LNGSHOT -- SWISH', details: 'Add all SWISH era photocard sets for LNGSHOT.', votes: 2, status: 'progress' }
     ];
   } catch (e) {
-    return [{ id: 'demo-1', title: 'LNGSHOT -- SHOT CALLER -- Broadcast photocard', details: 'Add broadcast era photocard sets for LNGSHOT.', votes: 42, status: 'progress' }];
+    return [{ id: 'demo-1', title: 'LNGSHOT -- SWISH', details: 'Add all SWISH era photocard sets for LNGSHOT.', votes: 2, status: 'progress' }];
   }
 })();
 
