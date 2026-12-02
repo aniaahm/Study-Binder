@@ -48,9 +48,13 @@ img{user-select:none;-webkit-user-drag:none}
 .tab.active{background:var(--sakura-pink);color:var(--matcha-dark);border-color:var(--primary)}
 .tab.voucher-nav-btn{background:var(--cream-voucher);border:2px dashed var(--gold-trim);color:#7a6228}
 .tab.voucher-nav-btn:hover{background:#fff6e2}
-.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stat{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:2px solid var(--border);font-size:13px;font-weight:600}
 .stat b{font-weight:800;color:var(--primary)}
+.sync-pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px solid var(--border);background:#fff;color:var(--muted)}
+.sync-pill.synced{border-color:#9fd19f;color:#2f6b2f;background:#f3fbf3}
+.sync-pill.syncing{border-color:#ffd166;color:#8a6200;background:#fffbeb}
+.sync-pill.warn{border-color:#f59ec2;color:#a82454;background:#fff0f5}
 
 .main{width:100%;margin:0;padding:24px 24px 80px}
 .paper{background:var(--paper);border:2px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:24px}
@@ -224,7 +228,6 @@ img{user-select:none;-webkit-user-drag:none}
 .idea-details {color: var(--muted); font-size: 13px; margin-bottom: 8px;}
 .status-tag {display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase;}
 .status-review { background: #fee2e2; color: #ef4444; }
-.status-accepted { background: #dcfce7; color: #15803d; }
 .status-planned { background: #fef3c7; color: #d97706; }
 .status-progress { background: #e0f2fe; color: #0284c7; }
 
@@ -550,6 +553,7 @@ img{user-select:none;-webkit-user-drag:none}
       <button class="tab voucher-nav-btn" id="openVoucherModalBtn" type="button">🎟 Study Guide Voucher</button>
     </div>
     <div class="stats">
+      <span class="sync-pill" id="cloud-sync-pill" title="Cloud sync status">☁ Local Mode</span>
       <div class="stat">✦ Lv <b id="s-level">1</b></div>
       <div class="stat"><span id="s-xp">0</span>/<span id="s-xpmax">100</span> XP</div>
       <div class="stat">✦ Streak <b id="s-streak">0</b></div>
@@ -638,7 +642,6 @@ img{user-select:none;-webkit-user-drag:none}
                 <option value="T-pop">T-pop</option>
                 <option value="C-drama">C-dramas</option>
                 <option value="T-drama">T-dramas</option>
-                <option value="J-pop">J-pop</option>
                 <option value="Anime">Anime</option>
                 <option value="comics">comics</option>
                 <option value="Game">Game Characters</option>
@@ -699,7 +702,6 @@ img{user-select:none;-webkit-user-drag:none}
                  <option value="T-pop">T-pop</option>
                  <option value="C-drama">C-dramas</option>
                  <option value="T-drama">T-dramas</option>
-                 <option value="J-pop">J-pop</option>                
                  <option value="Anime">Anime</option>
                  <option value="comics">comics</option>
                  <option value="Game">Game Characters</option>
@@ -756,6 +758,11 @@ img{user-select:none;-webkit-user-drag:none}
         </div>
     </div>
 
+    <div id="accountStatusBanner" style="display:none; max-width: 560px; margin: 0 auto 20px auto; padding: 10px 16px; background: #fff; border: 1.5px solid var(--border); border-radius: 14px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+      <span style="font-size:12px; color:var(--matcha-dark);">☁ Signed in as <b id="loggedInEmailDisplay"></b></span>
+      <button type="button" class="btn" id="syncNowBtn" style="padding: 5px 14px; font-size: 12px;">↻ Sync Cloud Now</button>
+    </div>
+
     <div class="genre-bar" id="album-filters">
         <button class="genre-btn active" data-genre="all">Show All Categories</button>
         <button class="genre-btn" data-genre="BL">BL</button>
@@ -763,7 +770,6 @@ img{user-select:none;-webkit-user-drag:none}
         <button class="genre-btn" data-genre="Anime">Anime</button>
         <button class="genre-btn" data-genre="K-pop">K-pop</button>
         <button class="genre-btn" data-genre="T-pop">T-pop</button>
-        <button class="genre-btn" data-genre="J-pop">J-pop</button>
         <button class="genre-btn" data-genre="k-drama">k-drama</button>
         <button class="genre-btn" data-genre="c-drama">c-drama</button>
         <button class="genre-btn" data-genre="T-drama">T-drama</button>
@@ -825,34 +831,6 @@ img{user-select:none;-webkit-user-drag:none}
 <div class="toasts" id="toasts"></div>
 
 <script>
-async function uploadFileToSupabase(file) {
-  if (!supabaseClient) return null;
-  try {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
-    const filePath = `${fileName}`;
-
-    const { error: uploadError } = await supabaseClient.storage
-      .from('studybinder-uploads')
-      .upload(filePath, file);
-
-    if (uploadError) {
-      console.error("Storage upload error:", uploadError);
-      alert("Image upload failed: " + uploadError.message);
-      return null;
-    }
-
-    const { data } = supabaseClient.storage
-      .from('studybinder-uploads')
-      .getPublicUrl(filePath);
-
-    return data.publicUrl;
-  } catch (err) {
-    console.error("Error uploading file:", err);
-    return null;
-  }
-}
-
 /* ============================================================
    SUPABASE LIVE CONNECTION LAYER CONFIG
 ============================================================ */
@@ -863,6 +841,72 @@ const ADMIN_PASSWORD = "PPWismylife";
 let supabaseClient = null;
 if (SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
   supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+function setSyncBadge(mode, text) {
+  const pill = document.getElementById('cloud-sync-pill');
+  if (!pill) return;
+  pill.className = 'sync-pill' + (mode ? ' ' + mode : '');
+  pill.textContent = text;
+}
+
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mimeMatch = parts[0].match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const binary = atob(parts[1]);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+async function uploadBlobToSupabaseStorage(blob, ext = 'jpg', folder = 'user-cards') {
+  if (!supabaseClient) return null;
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const prefix = session && session.user ? `${folder}/${session.user.id}` : folder;
+    const filePath = `${prefix}/${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${ext}`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from('studybinder-uploads')
+      .upload(filePath, blob, {
+        contentType: blob.type || 'image/jpeg',
+        upsert: false
+      });
+
+    if (uploadError) {
+      console.error("Storage upload error:", uploadError);
+      return null;
+    }
+
+    const { data } = supabaseClient.storage
+      .from('studybinder-uploads')
+      .getPublicUrl(filePath);
+
+    return data && data.publicUrl ? data.publicUrl : null;
+  } catch (err) {
+    console.error("Error uploading blob to Supabase Storage:", err);
+    return null;
+  }
+}
+
+async function uploadFileToSupabase(file) {
+  if (!supabaseClient) return null;
+  const fileExt = (file.name.split('.').pop() || 'png').toLowerCase();
+  const url = await uploadBlobToSupabaseStorage(file, fileExt, 'admin-drops');
+  if (!url) {
+    alert("Image upload failed. Please check Supabase Storage bucket permissions.");
+  }
+  return url;
+}
+
+async function uploadDataUrlToSupabase(dataUrl, folder = 'user-cards') {
+  if (!supabaseClient || !dataUrl || !dataUrl.startsWith('data:image/')) return dataUrl;
+  const blob = dataUrlToBlob(dataUrl);
+  const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+  const publicUrl = await uploadBlobToSupabaseStorage(blob, ext, folder);
+  return publicUrl || dataUrl;
 }
 
 // ACCOUNT AUTHENTICATION CALLS
@@ -886,13 +930,15 @@ async function handleUserLogin() {
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) alert("Login failure: " + error.message);
   else {
-    alert("Logged in successfully!");
-    location.reload();
+    toast("✦ Logged in! Syncing your binder...");
+    await loadUserData();
+    await migrateLegacyBase64Assets();
+    await flushCloudStateNow();
   }
 }
 
 /* =======================================================
-   ENGINE CONTROLS & PERSISTENT STATE + TIMER CACHE
+   ENGINE CONTROLS & PERSISTENT STATE + SLEEP/WAKE SAFETY
 ======================================================= */
 const LOCAL_STATE_KEY = 'studybinder_saved_state_v1';
 const LOCAL_QUEUE_KEY = 'studybinder_saved_queue_v1';
@@ -914,7 +960,9 @@ const DEFAULT_STATE = {
   lastStudyDate: null,
   lastMinutesSetting: 25,
   userCards: [],
-  localVotedList: []
+  deletedCardIds: [],
+  localVotedList: [],
+  updatedAt: 0
 }; 
 
 function normalizeCard(c) {
@@ -928,7 +976,8 @@ function normalizeCard(c) {
   return {
     ...c,
     section: sectionVal,
-    sub_genre: subVal
+    sub_genre: subVal,
+    updatedAt: typeof c?.updatedAt === 'number' ? c.updatedAt : 0
   };
 }
 
@@ -942,6 +991,7 @@ function loadLocalState() {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
       userCards: cards,
+      deletedCardIds: Array.isArray(parsed.deletedCardIds) ? parsed.deletedCardIds : [],
       localVotedList: Array.isArray(parsed.localVotedList) ? parsed.localVotedList : []
     };
   } catch (e) {
@@ -953,8 +1003,11 @@ function loadLocalState() {
 function saveLocalState() {
   try {
     localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(S));
+    return true;
   } catch (e) {
-    console.warn("Could not write local progress:", e);
+    console.warn("Could not write local progress (quota or storage error):", e);
+    setSyncBadge('warn', '⚠ Local Storage Full');
+    return false;
   }
 }
 
@@ -976,8 +1029,11 @@ function loadLocalQueue() {
 function saveLocalQueue() {
   try {
     localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(photoQueue));
+    return true;
   } catch (e) {
     console.warn("Could not write local queue:", e);
+    toast("⚠ Browser storage full—log into Supabase to upload cards directly to cloud storage.");
+    return false;
   }
 }
 
@@ -1010,79 +1066,230 @@ function saveTimerSnapshot() {
 
 let S = loadLocalState();
 let saveTimeout = null;
+let isSyncingCloud = false;
+let pendingCloudFlush = false;
+
+async function migrateLegacyBase64Assets() {
+  if (!supabaseClient) return;
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) return;
+
+  let changedCards = false;
+  for (let i = 0; i < S.userCards.length; i++) {
+    const c = S.userCards[i];
+    if (c && typeof c.image === 'string' && c.image.startsWith('data:image/')) {
+      const uploadedUrl = await uploadDataUrlToSupabase(c.image, 'user-cards');
+      if (uploadedUrl && uploadedUrl !== c.image) {
+        S.userCards[i] = { ...c, image: uploadedUrl, updatedAt: Date.now() };
+        changedCards = true;
+      }
+    }
+  }
+  if (changedCards) {
+    saveLocalState();
+    renderAll();
+  }
+
+  let changedQueue = false;
+  for (let i = 0; i < photoQueue.length; i++) {
+    const q = photoQueue[i];
+    if (q && typeof q.data === 'string' && q.data.startsWith('data:image/')) {
+      const uploadedUrl = await uploadDataUrlToSupabase(q.data, 'user-queue');
+      if (uploadedUrl && uploadedUrl !== q.data) {
+        photoQueue[i] = { ...q, data: uploadedUrl };
+        changedQueue = true;
+      }
+    }
+  }
+  if (changedQueue) {
+    saveLocalQueue();
+    renderQueueUI();
+  }
+}
+
+async function flushCloudStateNow() {
+  if (!supabaseClient) return false;
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+    saveTimeout = null;
+  }
+  if (isSyncingCloud) {
+    pendingCloudFlush = true;
+    return false;
+  }
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) {
+      setSyncBadge('', '☁ Local Mode');
+      return false;
+    }
+
+    isSyncingCloud = true;
+    setSyncBadge('syncing', '☁ Syncing...');
+
+    // Ensure any data:image cards are uploaded to Storage before upserting state_data
+    for (let i = 0; i < S.userCards.length; i++) {
+      const c = S.userCards[i];
+      if (c && typeof c.image === 'string' && c.image.startsWith('data:image/')) {
+        const uploadedUrl = await uploadDataUrlToSupabase(c.image, 'user-cards');
+        if (uploadedUrl && uploadedUrl !== c.image) {
+          S.userCards[i] = { ...c, image: uploadedUrl };
+        }
+      }
+    }
+    saveLocalState();
+
+    const { error } = await supabaseClient
+      .from('user_states')
+      .upsert({ 
+        user_id: session.user.id, 
+        state_data: S,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+
+    if (error) {
+      console.error("Error syncing state to Supabase:", error);
+      setSyncBadge('warn', '⚠ Sync Retry Needed');
+      return false;
+    }
+
+    setSyncBadge('synced', '☁ Cloud Synced');
+    return true;
+  } catch (err) {
+    console.error("Exception syncing state to Supabase:", err);
+    setSyncBadge('warn', '⚠ Offline / Saved Locally');
+    return false;
+  } finally {
+    isSyncingCloud = false;
+    if (pendingCloudFlush) {
+      pendingCloudFlush = false;
+      flushCloudStateNow();
+    }
+  }
+}
 
 async function loadUserData() {
   if (!supabaseClient) return;
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return;
+    if (!session) {
+      setSyncBadge('', '☁ Local Mode');
+      return;
+    }
+
+    const authBox = document.getElementById('authContainer');
+    const accBanner = document.getElementById('accountStatusBanner');
+    const emailDisplay = document.getElementById('loggedInEmailDisplay');
+    if (authBox) authBox.style.display = 'none';
+    if (accBanner) accBanner.style.display = 'flex';
+    if (emailDisplay) emailDisplay.textContent = session.user.email || 'Signed-in Collector';
+
+    setSyncBadge('syncing', '☁ Loading Cloud...');
     
-    const { data } = await supabaseClient
+    const { data, error } = await supabaseClient
       .from('user_states')
       .select('state_data')
       .eq('user_id', session.user.id)
       .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.error("Error fetching user state:", error);
+      setSyncBadge('warn', '⚠ Offline / Local Copy');
+      return;
+    }
       
     if (data && data.state_data) {
       const cloudState = data.state_data;
       const localState = loadLocalState();
 
+      const deletedSet = new Set([
+        ...(Array.isArray(localState.deletedCardIds) ? localState.deletedCardIds.map(String) : []),
+        ...(Array.isArray(cloudState.deletedCardIds) ? cloudState.deletedCardIds.map(String) : [])
+      ]);
+
+      // Union merge cards from both local and cloud so sleep/wake never wipes newer local unlocks
       const mergedMap = new Map();
-      (Array.isArray(localState.userCards) ? localState.userCards : []).forEach(c => {
-        if (c && c.id) mergedMap.set(String(c.id), normalizeCard(c));
-      });
       (Array.isArray(cloudState.userCards) ? cloudState.userCards : []).forEach(c => {
-        if (c && c.id) {
+        if (c && c.id && !deletedSet.has(String(c.id))) {
+          mergedMap.set(String(c.id), normalizeCard(c));
+        }
+      });
+      (Array.isArray(localState.userCards) ? localState.userCards : []).forEach(c => {
+        if (c && c.id && !deletedSet.has(String(c.id))) {
           const existing = mergedMap.get(String(c.id));
-          mergedMap.set(String(c.id), normalizeCard(existing ? { ...existing, ...c } : c));
+          if (!existing) {
+            mergedMap.set(String(c.id), normalizeCard(c));
+          } else {
+            const localNewer = (c.updatedAt || 0) >= (existing.updatedAt || 0);
+            mergedMap.set(String(c.id), normalizeCard(localNewer ? { ...existing, ...c } : { ...c, ...existing }));
+          }
         }
       });
 
       const mergedCards = Array.from(mergedMap.values());
-      const useCloudStats = (cloudState.level || 1) > (localState.level || 1) ||
-        ((cloudState.level || 1) === (localState.level || 1) && (cloudState.xp || 0) >= (localState.xp || 0));
+      const cloudLevel = cloudState.level || 1;
+      const localLevel = localState.level || 1;
+      const cloudXp = cloudState.xp || 0;
+      const localXp = localState.xp || 0;
+
+      const useCloudProgress = cloudLevel > localLevel || (cloudLevel === localLevel && cloudXp > localXp);
+      const localHadUnsyncedCards = mergedCards.length > (Array.isArray(cloudState.userCards) ? cloudState.userCards.length : 0);
 
       S = {
         ...structuredClone(DEFAULT_STATE),
-        ...(useCloudStats ? cloudState : localState),
+        ...(useCloudProgress ? cloudState : localState),
+        level: Math.max(cloudLevel, localLevel),
+        xp: useCloudProgress ? cloudXp : localXp,
+        streak: Math.max(cloudState.streak || 0, localState.streak || 0),
+        lastStudyDate: [cloudState.lastStudyDate, localState.lastStudyDate].filter(Boolean).sort().pop() || null,
         userCards: mergedCards,
+        deletedCardIds: Array.from(deletedSet).slice(-200),
         localVotedList: Array.from(new Set([
           ...(Array.isArray(localState.localVotedList) ? localState.localVotedList : []),
           ...(Array.isArray(cloudState.localVotedList) ? cloudState.localVotedList : [])
-        ]))
+        ])),
+        updatedAt: Math.max(cloudState.updatedAt || 0, localState.updatedAt || 0)
       };
 
       saveLocalState();
       if (typeof renderAll === 'function') renderAll();
+
+      if (localHadUnsyncedCards) {
+        await flushCloudStateNow();
+      } else {
+        setSyncBadge('synced', '☁ Cloud Synced');
+      }
+    } else {
+      // First-time cloud sync for an account with existing local cards
+      if (S.userCards.length > 0 || S.xp > 0 || S.level > 1) {
+        await flushCloudStateNow();
+      } else {
+        setSyncBadge('synced', '☁ Cloud Synced');
+      }
     }
   } catch (err) {
     console.error("Error loading user state from Supabase:", err);
+    setSyncBadge('warn', '⚠ Offline / Local Copy');
   }
 }
 
-function save() {
+function save(immediate = false) {
   S.lastMinutesSetting = timerMin;
+  S.updatedAt = Date.now();
   saveLocalState();
   if (typeof renderAll === 'function') renderAll();
   if (!supabaseClient) return;
+
+  if (immediate) {
+    flushCloudStateNow();
+    return;
+  }
   
   if (saveTimeout) clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(async () => {
-    try {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) return;
-      
-      await supabaseClient
-        .from('user_states')
-        .upsert({ 
-          user_id: session.user.id, 
-          state_data: S,
-          updated_at: new Date()
-        }, { onConflict: 'user_id' });
-    } catch (err) {
-      console.error("Error syncing state to Supabase:", err);
-    }
-  }, 600);
+  saveTimeout = setTimeout(() => {
+    flushCloudStateNow();
+  }, 500);
 }
 
 function xpForLevel(l){ return 100 + (l-1)*60 }
@@ -1106,7 +1313,7 @@ function rollRarity(){
 }
 
 /* ============================================================
-   GIFT VOUCHER MODAL GUIDE (UPDATED FOR SECTIONS & RENAMING)
+   GIFT VOUCHER MODAL GUIDE
 ============================================================ */
 if (document.getElementById('openVoucherModalBtn')) {
   document.getElementById('openVoucherModalBtn').onclick = () => {
@@ -1119,29 +1326,29 @@ if (document.getElementById('openVoucherModalBtn')) {
         <div class="gift-voucher-inner">
           <div class="voucher-header">
             <span class="voucher-ribbon">🎀 Collector's Study Pass</span>
-            <span class="voucher-serial">NO. 002 ✦ SECTIONS EDITION</span>
+            <span class="voucher-serial">NO. 003 ✦ CLOUD STORAGE EDITION</span>
           </div>
           <h3 style="margin:0 0 12px 0; font-size:20px; color:var(--matcha-dark);">How to Use StudyBinder</h3>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="voucher-step">
               <h4><span class="voucher-step-num">1</span> Stage 1 or Multiple Photocards</h4>
-              <p>Click <b>Add Photocard(s) to Queue</b> to select one or several photos at once. All queued cards appear in the thumbnail strip underneath.</p>
+              <p>Click <b>Add Photocard(s) to Queue</b> to select one or several photos at once. Signed-in photos upload straight to <b>Supabase Storage</b> so your binder never hits browser size limits.</p>
             </div>
             <div class="voucher-step">
               <h4><span class="voucher-step-num">2</span> Build Category → Section → Sub-Section</h4>
               <p>Tap any thumbnail to set its <b>Photocard / Variant Name</b> (e.g. <i>Broadcast photocard</i>), <b>Category</b>, <b>Section</b> (e.g. <i>LNGSHOT</i>), <b>Sub-Section / Era</b> (e.g. <i>SHOT CALLER</i>), and individual <b>Study Minutes</b>.</p>
             </div>
             <div class="voucher-step">
-              <h4><span class="voucher-step-num">3</span> Complete & Auto-Advance</h4>
-              <p>Hit <b>Start Track</b>. When time finishes, your card unlocks with its section hierarchy and rarity finish, then auto-starts the next queued card.</p>
+              <h4><span class="voucher-step-num">3</span> Complete & Instant Cloud Save</h4>
+              <p>Hit <b>Start Track</b>. When time finishes, your card unlocks and flushes immediately to Supabase before auto-starting the next queued card—safe even if you close your laptop lid.</p>
             </div>
             <div class="voucher-step">
               <h4><span class="voucher-step-num">4</span> Filter & Rename Sections Anytime</h4>
-              <p>Open <b>Collection Album</b> to drill down by Category, Section, and Sub-Section. Use <b>Rename Section</b> or <b>Rename Sub-Section</b> on the filter bar — or <b>Edit / Rename</b> on any card's back — to rename anything later.</p>
+              <p>Open <b>Collection Album</b> to drill down by Category, Section, and Sub-Section. Use <b>Rename</b> on the filter bar — or <b>Edit / Rename</b> on any card's back — to rename anything later.</p>
             </div>
           </div>
           <div class="voucher-footer">
-            <div>✦ <b>Auto-Save Active:</b> XP, level, sections, cards, unlock times & timer state save automatically.</div>
+            <div>✦ <b>Sleep/Wake Protection Active:</b> Unlocked cards merge safely across sleep/wake without overwriting newer cards.</div>
             <div class="rarity-legend">
               <span><b>Tiers:</b></span>
               <span class="rarity-pill" style="background:var(--common)">Common 55%</span>
@@ -1161,7 +1368,7 @@ if (document.getElementById('openVoucherModalBtn')) {
 }
 
 /* ============================================================
-   QUEUE & TIMER IMPLEMENTATION (WITH FULL PERSISTENCE)
+   QUEUE & TIMER IMPLEMENTATION (WITH SLEEP/WAKE SAFETY)
 ============================================================ */
 let photoQueue = loadLocalQueue();
 const savedTimer = loadSavedTimer();
@@ -1300,10 +1507,24 @@ function tReset(){
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && timerInt) syncTimerToClock();
+  if (document.hidden) {
+    saveLocalState();
+    saveLocalQueue();
+    saveTimerSnapshot();
+    if (saveTimeout) flushCloudStateNow();
+  } else {
+    if (timerInt) syncTimerToClock();
+    loadUserData();
+  }
 });
 window.addEventListener('focus', () => {
   if (timerInt) syncTimerToClock();
+});
+window.addEventListener('pagehide', () => {
+  saveLocalState();
+  saveLocalQueue();
+  saveTimerSnapshot();
+  if (saveTimeout) flushCloudStateNow();
 });
 window.addEventListener('beforeunload', () => {
   saveLocalState();
@@ -1311,7 +1532,7 @@ window.addEventListener('beforeunload', () => {
   saveTimerSnapshot();
 });
 
-function tDone(){
+async function tDone(){
   tPause();
   timerPausedRemaining = null;
   const rarity = rollRarity();
@@ -1325,18 +1546,20 @@ function tDone(){
   const studiedMinutes = activeCard ? activeCard.minutes : timerMin;
 
   let finalCardData = {
-    id: 'pc-' + Date.now(),
+    id: 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
     date: new Date().toLocaleDateString(),
     duration: studiedMinutes,
     rarity: rarity,
     name: (activeCard && activeCard.name.trim()) || titleField || 'Staged Workspace Drop',
     genre: activeCard ? activeCard.genre : genreField,
     section: (activeCard && (activeCard.section || '').trim()) || sectionField || '',
-    sub_genre: (activeCard && (activeCard.sub_genre || '').trim()) || subGenreField || ''
+    sub_genre: (activeCard && (activeCard.sub_genre || '').trim()) || subGenreField || '',
+    updatedAt: Date.now()
   };
 
   if (activeCard) {
-    finalCardData.image = activeCard.data;
+    // Upload to Supabase Storage if it hasn't been uploaded yet
+    finalCardData.image = await uploadDataUrlToSupabase(activeCard.data, 'user-cards');
     photoQueue.splice(activeQueueIdx, 1);
     if (activeQueueIdx >= photoQueue.length) activeQueueIdx = 0;
     saveLocalQueue();
@@ -1362,7 +1585,8 @@ function tDone(){
     S.lastStudyDate = today;
   }
 
-  save();
+  // Flush immediately to Supabase so folding/closing the laptop never loses unlocked cards
+  save(true);
   triggerReveal(finalCardData);
   selectQueueItem(activeQueueIdx, true);
   renderAll();
@@ -1375,7 +1599,7 @@ function tDone(){
 }
 
 /* ============================================================
-   QUEUE MANAGEMENT & IMAGE COMPRESSION
+   QUEUE MANAGEMENT & IMAGE COMPRESSION + STORAGE UPLOAD
 ============================================================ */
 function selectQueueItem(idx, forceResetTimer = false) {
   const emptyState = document.getElementById('pre-empty-state');
@@ -1473,20 +1697,22 @@ if (document.getElementById('clearQueueBtn')) {
   };
 }
 
-function compressImageFile(file, maxWidth = 650, quality = 0.85) {
+function compressImageToBlob(file, maxWidth = 650, quality = 0.85) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
-        if (img.width <= maxWidth) return resolve(e.target.result);
-        const scale = maxWidth / img.width;
+        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
         const canvas = document.createElement('canvas');
-        canvas.width = maxWidth;
+        canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        canvas.toBlob((blob) => {
+          resolve({ blob: blob || dataUrlToBlob(dataUrl), dataUrl });
+        }, 'image/jpeg', quality);
       };
       img.src = e.target.result;
     };
@@ -1557,6 +1783,7 @@ function renameSectionOrSubGenre(mode, currentValue) {
   if (nextVal === currentValue) return;
 
   let updatedCount = 0;
+  const now = Date.now();
   S.userCards = S.userCards.map(rawCard => {
     const c = normalizeCard(rawCard);
     const matchesGenre = selectedFilterGenre === 'all' || (c.genre && c.genre.toLowerCase() === selectedFilterGenre.toLowerCase());
@@ -1564,13 +1791,13 @@ function renameSectionOrSubGenre(mode, currentValue) {
 
     if (mode === 'section' && c.section === currentValue) {
       updatedCount++;
-      return { ...c, section: nextVal };
+      return { ...c, section: nextVal, updatedAt: now };
     }
     if (mode === 'sub_genre') {
       const matchesSection = selectedFilterSection === 'all' || c.section === selectedFilterSection;
       if (matchesSection && c.sub_genre === currentValue) {
         updatedCount++;
-        return { ...c, sub_genre: nextVal };
+        return { ...c, sub_genre: nextVal, updatedAt: now };
       }
     }
     return c;
@@ -1579,7 +1806,7 @@ function renameSectionOrSubGenre(mode, currentValue) {
   if (mode === 'section' && selectedFilterSection === currentValue) selectedFilterSection = nextVal;
   if (mode === 'sub_genre' && selectedFilterSubGenre === currentValue) selectedFilterSubGenre = nextVal;
 
-  save();
+  save(true);
   toast(`✦ Renamed ${labelText} to "${nextVal}" (${updatedCount} card${updatedCount === 1 ? '' : 's'} updated)`);
   const subContainer = document.getElementById('sub-genre-bar');
   if (subContainer) renderSubFilterRow(subContainer);
@@ -1596,7 +1823,7 @@ function editSingleCardDetails(cardId) {
   if (!overlay || !modal) return;
   overlay.className = 'overlay open';
 
-  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','J-pop','Anime','comics','Game','Vtubers','Other'];
+  const genres = ['BL','GL','K-pop','K-drama','T-pop','C-drama','T-drama','Anime','comics','Game','Vtubers','Other'];
   modal.innerHTML = `
     <div style="text-align:left;">
       <h3 style="margin:0 0 12px 0; font-family:Fraunces; color:var(--matcha-dark);">✎ Edit Photocard & Section</h3>
@@ -1633,9 +1860,10 @@ function editSingleCardDetails(cardId) {
       name: document.getElementById('edit-c-name').value.trim() || current.name || 'Staged Workspace Drop',
       genre: document.getElementById('edit-c-genre').value || current.genre || 'Other',
       section: document.getElementById('edit-c-section').value.trim(),
-      sub_genre: document.getElementById('edit-c-sub').value.trim()
+      sub_genre: document.getElementById('edit-c-sub').value.trim(),
+      updatedAt: Date.now()
     };
-    save();
+    save(true);
     overlay.className = 'overlay';
     toast("✦ Card & section details updated!");
     const subContainer = document.getElementById('sub-genre-bar');
@@ -1827,7 +2055,9 @@ function deleteCardFromAlbum(cardId) {
     toast("That card could not be found. Please refresh and try again.");
     return;
   }
-  save();
+  if (!Array.isArray(S.deletedCardIds)) S.deletedCardIds = [];
+  if (!S.deletedCardIds.includes(String(cardId))) S.deletedCardIds.push(String(cardId));
+  save(true);
   toast("Photocard removed from your binder.");
   renderAll();
 }
@@ -1886,7 +2116,6 @@ async function fetchCloudData() {
   renderAll();
 }
 
-let isOwner = false;
 let logoClicks = 0;
 if(document.getElementById('hiddenAdminTrigger')) {
   document.getElementById('hiddenAdminTrigger').addEventListener('click', () => {
@@ -1894,9 +2123,7 @@ if(document.getElementById('hiddenAdminTrigger')) {
     if(logoClicks >= 7) {
       const accessCode = prompt("Enter secret Owner Desk verification password:");
       if(accessCode === ADMIN_PASSWORD) {
-        isOwner = true;
         document.getElementById('adminControlBox').style.display = 'block';
-        renderRequestsFeed();
         toast("🔑 Owner Desk Access Unlocked!");
       } else {
         toast("❌ Wrong validation pass.");
@@ -1905,6 +2132,7 @@ if(document.getElementById('hiddenAdminTrigger')) {
     }
   });
 }
+
 if(document.getElementById('adm-save-btn')) {
   document.getElementById('adm-save-btn').onclick = async () => {
     const nameInput = document.getElementById('adm-name');
@@ -1968,7 +2196,7 @@ if(document.getElementById('ideaForm')) {
     
     if (supabaseClient) {
       await supabaseClient.from('community_requests').insert([{ id: generatedId, title, details, votes: 1, status: 'review' }]);
-      S.localVotedList.push(generatedId); save(); fetchCloudData();
+      S.localVotedList.push(generatedId); save(true); fetchCloudData();
     } else {
       cloudRequestsCache.unshift({ id: generatedId, title, details, votes: 1, status: 'review' });
       S.localVotedList.push(generatedId); save(); renderRequestsFeed();
@@ -1991,36 +2219,13 @@ async function handleVote(id) {
     if (!error) {
       if (isVoted) S.localVotedList = S.localVotedList.filter(item => item !== id);
       else S.localVotedList.push(id);
-      save(); fetchCloudData();
+      save(true); fetchCloudData();
     }
   } else {
     TargetRow.votes = nextVoteValue;
     if (isVoted) S.localVotedList = S.localVotedList.filter(item => item !== id);
     else S.localVotedList.push(id);
     save(); renderRequestsFeed();
-  }
-}
-
-async function handleStatusChange(id, nextStatus) {
-  const targetRow = cloudRequestsCache.find(r => String(r.id) === String(id));
-  if (!targetRow) return;
-
-  if (supabaseClient) {
-    const { error } = await supabaseClient
-      .from('community_requests')
-      .update({ status: nextStatus })
-      .eq('id', id);
-
-    if (error) {
-      alert("Status update error: " + error.message);
-      return;
-    }
-    await fetchCloudData();
-    toast("✦ Request status updated!");
-  } else {
-    targetRow.status = nextStatus;
-    renderRequestsFeed();
-    toast("✦ Request status updated!");
   }
 }
 
@@ -2034,27 +2239,12 @@ function renderRequestsFeed() {
   }
   container.innerHTML = sortedRequests.map(r => {
     const hasUserVoted = S.localVotedList.includes(r.id);
-    const currentStatus = r.status || 'review';
     let statusClass = 'status-review'; let statusTxt = 'Under Review';
-    if(currentStatus === 'accepted') { statusClass = 'status-accepted'; statusTxt = 'Accepted'; }
-    if(currentStatus === 'planned') { statusClass = 'status-planned'; statusTxt = 'Planned'; }
-    if(currentStatus === 'progress') { statusClass = 'status-progress'; statusTxt = 'In Progress'; }
-    const safeId = escapeHtml(String(r.id));
-    const ownerControls = isOwner ? `
-      <select
-        aria-label="Change request status"
-        onchange="handleStatusChange('${safeId}', this.value)"
-        style="margin-left:8px; padding:3px 8px; border-radius:8px; border:1px solid var(--border); font-size:11px; font-weight:600; background:#fff;"
-      >
-        <option value="review" ${currentStatus === 'review' ? 'selected' : ''}>Under Review</option>
-        <option value="accepted" ${currentStatus === 'accepted' ? 'selected' : ''}>Accepted</option>
-        <option value="planned" ${currentStatus === 'planned' ? 'selected' : ''}>Planned</option>
-        <option value="progress" ${currentStatus === 'progress' ? 'selected' : ''}>In Progress</option>
-      </select>
-    ` : '';
+    if(r.status === 'planned') { statusClass = 'status-planned'; statusTxt = 'Planned'; }
+    if(r.status === 'progress') { statusClass = 'status-progress'; statusTxt = 'In Progress'; }
     return `
       <div class="idea-card">
-        <div class="vote-box" onclick="handleVote('${safeId}')" style="${hasUserVoted ? 'border-color:var(--primary); background:var(--sakura-light);' : ''}">
+        <div class="vote-box" onclick="handleVote('${r.id}')" style="${hasUserVoted ? 'border-color:var(--primary); background:var(--sakura-light);' : ''}">
           <span class="vote-arrow" style="${hasUserVoted ? 'color:var(--primary);' : ''}">▲</span>
           <span class="vote-count">${r.votes || 0}</span>
         </div>
@@ -2062,7 +2252,6 @@ function renderRequestsFeed() {
           <div class="idea-title">${escapeHtml(r.title)}</div>
           <div class="idea-details">${escapeHtml(r.details)}</div>
           <span class="status-tag ${statusClass}">${statusTxt}</span>
-          ${ownerControls}
         </div>
       </div>
     `;
@@ -2120,6 +2309,14 @@ if(document.getElementById('t-start')) document.getElementById('t-start').onclic
 if(document.getElementById('t-pause')) document.getElementById('t-pause').onclick = tPause;
 if(document.getElementById('t-reset')) document.getElementById('t-reset').onclick = tReset;
 
+if(document.getElementById('syncNowBtn')) {
+  document.getElementById('syncNowBtn').onclick = async () => {
+    await migrateLegacyBase64Assets();
+    const ok = await flushCloudStateNow();
+    if (ok) toast("✦ Binder & Storage synced with Supabase!");
+  };
+}
+
 if(document.getElementById('userBrowseBtn')) {
   document.getElementById('userBrowseBtn').onclick = () => document.getElementById('user-photo-file').click();
 }
@@ -2135,12 +2332,27 @@ if (document.getElementById('user-photo-file')) {
     const defaultSub = document.getElementById('user-card-subgenre')?.value.trim() || '';
     const defaultMins = parseInt(cardMinInput?.value || mInput?.value || '25', 10) || 25;
 
+    let uploadedToCloudCount = 0;
+    const isSignedIn = supabaseClient && Boolean((await supabaseClient.auth.getSession()).data.session);
+    if (isSignedIn) {
+      toast(`✦ Uploading ${files.length} photocard${files.length > 1 ? 's' : ''} to Supabase Storage...`);
+    }
+
     for (const f of files) {
-      const compressedData = await compressImageFile(f);
+      const { blob, dataUrl } = await compressImageToBlob(f);
+      let imageSource = dataUrl;
+      if (isSignedIn) {
+        const publicUrl = await uploadBlobToSupabaseStorage(blob, 'jpg', 'user-queue');
+        if (publicUrl) {
+          imageSource = publicUrl;
+          uploadedToCloudCount++;
+        }
+      }
+
       const cleanFileName = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
       photoQueue.push({
         id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        data: compressedData,
+        data: imageSource,
         name: cleanFileName,
         genre: defaultGenre,
         section: defaultSection,
@@ -2152,7 +2364,11 @@ if (document.getElementById('user-photo-file')) {
     e.target.value = '';
     saveLocalQueue();
     selectQueueItem(wasEmpty ? 0 : activeQueueIdx, wasEmpty);
-    toast(`✦ Added ${files.length} photocard${files.length > 1 ? 's' : ''} to your queue!`);
+    if (uploadedToCloudCount > 0) {
+      toast(`✦ ${uploadedToCloudCount} photocard${uploadedToCloudCount > 1 ? 's' : ''} saved to Supabase Storage & queued!`);
+    } else {
+      toast(`✦ Added ${files.length} photocard${files.length > 1 ? 's' : ''} to your queue!`);
+    }
   };
 }
 
@@ -2171,7 +2387,7 @@ function toast(msg){
   if(!container) return;
   const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
   container.appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 2200);
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 2600);
 }
 
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])); }
@@ -2180,13 +2396,12 @@ if (supabaseClient) {
   supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
     if (session) {
       await loadUserData();
-      const authBox = document.getElementById('authContainer');
-      if(authBox) authBox.style.display = 'none';
+      await migrateLegacyBase64Assets();
     }
   });
 
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    if (session) {
+    if (session && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
       await loadUserData();
     }
   });
