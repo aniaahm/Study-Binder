@@ -888,24 +888,20 @@ function loadLocalState() {
   }
 }
 
+
 function saveLocalState() {
   try {
     localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(S));
     return true;
   } catch (e) {
-    if (Array.isArray(S.userCards) && S.userCards.length > 1) {
-      S.userCards.shift();
-      try {
-        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(S));
-        toast("⚠ Storage nearly full—removed oldest card to save new unlock.");
-        return true;
-      } catch (e2) {
-        return false;
-      }
-    }
+    console.error("StudyBinder storage error:", e);
+
+    toast("⚠ Storage is full! Your latest changes could not be saved. Please export a backup.");
+
     return false;
   }
 }
+
 
 function loadLocalQueue() {
   try {
@@ -1384,25 +1380,46 @@ if (document.getElementById('clearQueueBtn')) {
   };
 }
 
+
 function compressImageFile(file, maxWidth = 480, quality = 0.78) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
+
+    reader.onerror = () => reject(new Error("Could not read image"));
+
     reader.onload = (e) => {
       const img = new Image();
+
+      img.onerror = () => reject(new Error("Invalid image"));
+
       img.onload = () => {
-        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+        const scale = Math.min(1, maxWidth / img.width);
+
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
+
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+
+        // Create a completely independent image copy.
+        const permanentCopy = canvas.toDataURL('image/jpeg', quality);
+
+        if (!permanentCopy.startsWith('data:image/')) {
+          reject(new Error("Image copy failed"));
+          return;
+        }
+
+        resolve(permanentCopy);
       };
+
       img.src = e.target.result;
     };
+
     reader.readAsDataURL(file);
   });
 }
+
 
 let localPoolCache = (() => {
   try {
